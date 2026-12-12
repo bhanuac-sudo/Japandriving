@@ -1,0 +1,829 @@
+{
+ "id": "r10-scramble",
+ "title": "Scramble Junction",
+ "titleJa": "スクランブル交差点",
+ "summary": "A five-way scramble crossing, then a zone 30 street, a crosswalk, a no-entry mouth and a stop sign — everything together.",
+ "briefing": "A simplified Shibuya-style junction: five roads meet, and during the scramble phase ALL vehicles stop while pedestrians cross in every direction — even diagonally. Wait at the line on red, go on green, turn LEFT onto the west road with your indicator on early, and keep left. Then it is the whole syllabus at once: a Zone 30 street, a zebra crossing, a one-way mouth you must NOT enter, and a stop sign at the end.",
+ "newRules": [],
+ "baseRules": ["sidewalk", "collision", "horn"],
+ "checklist": ["Red during the scramble: stop BEHIND the line, not on the crossing.", "No turn on red. Wait for your own green, then turn left slowly with the indicator on.", "Zone 30 on the west road — and give way to pedestrians at the zebra crossing.", "The east street is one-way INTO the junction: do not drive out along it.", "Q street ends at a 止まれ sign: full stop, then give way to the priority road."],
+ "briefSigns": ["signal-ahead", "zone30", "crosswalk", "stop", "no-entry"],
+ "topSpeedKmh": 50,
+ "speedLimit": 40,
+ "seed": 101,
+ "coach": false,
+ "start": {
+  "pos": {
+   "road": "Rs",
+   "s": 12,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "Rs",
+   "p1": [0, 400],
+   "p2": [0, 0],
+   "width": 9,
+   "center": "yellow",
+   "name": "South approach",
+   "nameJa": "南口通り",
+   "sidewalk": 2.4
+  },
+  {
+   "id": "Rn",
+   "p1": [0, 0],
+   "p2": [0, -300],
+   "width": 9,
+   "center": "yellow",
+   "name": "North approach",
+   "nameJa": "北口通り",
+   "sidewalk": 2.4
+  },
+  {
+   "id": "Rw",
+   "p1": [-340, 0],
+   "p2": [0, 0],
+   "width": 8,
+   "center": "white",
+   "name": "West road",
+   "nameJa": "西通り",
+   "sidewalk": 2.2
+  },
+  {
+   "id": "Re",
+   "p1": [0, 0],
+   "p2": [300, 0],
+   "width": 7,
+   "center": "none",
+   "name": "East street (one-way in)",
+   "nameJa": "東通り（一方通行）",
+   "sidewalk": 2,
+   "oneWay": -1
+  },
+  {
+   "id": "Rd",
+   "p1": [0, 0],
+   "p2": [212.13, -212.13],
+   "width": 8,
+   "center": "white",
+   "name": "Diagonal road",
+   "nameJa": "斜め通り",
+   "sidewalk": 2.2
+  },
+  {
+   "id": "Q",
+   "p1": [-230, 0],
+   "p2": [-230, 170],
+   "width": 5.4,
+   "center": "none",
+   "name": "Back street",
+   "nameJa": "裏通り",
+   "sidewalk": 1.5
+  },
+  {
+   "id": "U",
+   "p1": [-340, 170],
+   "p2": [60, 170],
+   "width": 8,
+   "center": "white",
+   "name": "Priority road",
+   "nameJa": "優先道路",
+   "sidewalk": 2.2
+  }
+ ],
+ "intersections": [
+  {
+   "id": "HUB",
+   "pos": [0, 0],
+   "r": 15
+  },
+  {
+   "id": "IQ",
+   "cross": ["Rw", "Q"],
+   "r": 7
+  },
+  {
+   "id": "IQU",
+   "cross": ["Q", "U"],
+   "r": 7.5
+  }
+ ],
+ "controllers": [
+  {
+   "id": "SCR",
+   "phases": [
+    {
+     "dur": 8,
+     "g": {
+      "sn": "G",
+      "we": "R",
+      "d": "R",
+      "p": "R"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "sn": "Y",
+      "we": "R",
+      "d": "R",
+      "p": "R"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "sn": "R",
+      "we": "R",
+      "d": "R",
+      "p": "R"
+     }
+    },
+    {
+     "dur": 7,
+     "g": {
+      "sn": "R",
+      "we": "G",
+      "d": "R",
+      "p": "R"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "sn": "R",
+      "we": "Y",
+      "d": "R",
+      "p": "R"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "sn": "R",
+      "we": "R",
+      "d": "R",
+      "p": "R"
+     }
+    },
+    {
+     "dur": 6,
+     "g": {
+      "sn": "R",
+      "we": "R",
+      "d": "G",
+      "p": "R"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "sn": "R",
+      "we": "R",
+      "d": "Y",
+      "p": "R"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "sn": "R",
+      "we": "R",
+      "d": "R",
+      "p": "R"
+     }
+    },
+    {
+     "dur": 10,
+     "g": {
+      "sn": "R",
+      "we": "R",
+      "d": "R",
+      "p": "W"
+     }
+    },
+    {
+     "dur": 4,
+     "g": {
+      "sn": "R",
+      "we": "R",
+      "d": "R",
+      "p": "F"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "sn": "R",
+      "we": "R",
+      "d": "R",
+      "p": "R"
+     }
+    }
+   ],
+   "waitFor": {
+    "zone": "ZSS",
+    "dist": 44,
+    "jumpTo": 9
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "LIM",
+   "rule": "speed-zone",
+   "road": "Rs",
+   "dir": 1,
+   "from": {
+    "s": 30
+   },
+   "to": {
+    "s": 384
+   },
+   "limit": 40,
+   "kind": "limit",
+   "draw": {
+    "endSign": false
+   }
+  },
+  {
+   "id": "ZSS",
+   "rule": "signal",
+   "road": "Rs",
+   "dir": 1,
+   "s": 384,
+   "controller": "SCR",
+   "group": "sn",
+   "sign": "signal-ahead",
+   "hintDist": 50,
+   "hint": "Scramble phase: all traffic stops, pedestrians cross every way",
+   "hintJa": "スクランブル：全方向が赤・歩行者専用"
+  },
+  {
+   "id": "CWS",
+   "rule": "crosswalk",
+   "road": "Rs",
+   "dir": 1,
+   "s": 384,
+   "controller": "SCR",
+   "pedGroup": "p",
+   "draw": {
+    "stopLine": false
+   }
+  },
+  {
+   "id": "CWN",
+   "rule": "crosswalk",
+   "road": "Rn",
+   "dir": -1,
+   "s": 284,
+   "controller": "SCR",
+   "pedGroup": "p",
+   "draw": {
+    "stopLine": false
+   }
+  },
+  {
+   "id": "CWW",
+   "rule": "crosswalk",
+   "road": "Rw",
+   "dir": 1,
+   "s": 324,
+   "controller": "SCR",
+   "pedGroup": "p",
+   "draw": {
+    "stopLine": false
+   }
+  },
+  {
+   "id": "CWE",
+   "rule": "crosswalk",
+   "road": "Re",
+   "dir": -1,
+   "s": 284,
+   "controller": "SCR",
+   "pedGroup": "p",
+   "draw": {
+    "stopLine": false
+   }
+  },
+  {
+   "id": "CWD",
+   "rule": "crosswalk",
+   "road": "Rd",
+   "dir": -1,
+   "s": 284,
+   "controller": "SCR",
+   "pedGroup": "p",
+   "draw": {
+    "stopLine": false
+   }
+  },
+  {
+   "id": "DSN",
+   "rule": "decor-signal",
+   "road": "Rn",
+   "dir": -1,
+   "s": 284,
+   "controller": "SCR",
+   "group": "sn"
+  },
+  {
+   "id": "DSW",
+   "rule": "decor-signal",
+   "road": "Rw",
+   "dir": 1,
+   "s": 324,
+   "controller": "SCR",
+   "group": "we"
+  },
+  {
+   "id": "DSE",
+   "rule": "decor-signal",
+   "road": "Re",
+   "dir": -1,
+   "s": 284,
+   "controller": "SCR",
+   "group": "we"
+  },
+  {
+   "id": "DSD",
+   "rule": "decor-signal",
+   "road": "Rd",
+   "dir": -1,
+   "s": 284,
+   "controller": "SCR",
+   "group": "d"
+  },
+  {
+   "id": "NE",
+   "rule": "no-entry",
+   "road": "Re",
+   "dir": 1,
+   "s": 26,
+   "hintDist": 0
+  },
+  {
+   "id": "Z30",
+   "rule": "speed-zone",
+   "road": "Rw",
+   "dir": -1,
+   "from": {
+    "s": 240
+   },
+   "to": {
+    "s": 70
+   },
+   "limit": 30,
+   "kind": "zone30",
+   "hint": "Zone 30 starts here",
+   "hintJa": "ゾーン30",
+   "hintDist": 0
+  },
+  {
+   "id": "CWU",
+   "rule": "crosswalk",
+   "road": "Rw",
+   "dir": -1,
+   "s": 150,
+   "hintDist": 0
+  },
+  {
+   "id": "STQ",
+   "rule": "stop-sign",
+   "road": "Q",
+   "dir": 1,
+   "cross": "U",
+   "gap": 1.8,
+   "intersection": "IQU",
+   "yield": ["ue", "uw"],
+   "hintDist": 0
+  }
+ ],
+ "npcs": [
+  {
+   "id": "n-s",
+   "group": "n-s",
+   "speed": 9,
+   "flow": {
+    "every": [10, 16],
+    "start": 4,
+    "active": {
+     "pos": [0, 0],
+     "r": 180
+    }
+   },
+   "path": [
+    [2.25, -295],
+    [2.25, -30],
+    [2.25, 30],
+    [2.25, 395]
+   ],
+   "stopAt": [
+    {
+     "at": [2.25, -22],
+     "controller": "SCR",
+     "group": "sn"
+    }
+   ]
+  },
+  {
+   "id": "e-w",
+   "group": "e-w",
+   "speed": 8,
+   "flow": {
+    "every": [12, 18],
+    "start": 8,
+    "active": {
+     "pos": [0, 0],
+     "r": 180
+    }
+   },
+   "path": [
+    [295, 0],
+    [30, 0],
+    [-30, 2.1],
+    [-330, 2.1]
+   ],
+   "stopAt": [
+    {
+     "at": [22, 0],
+     "controller": "SCR",
+     "group": "we"
+    }
+   ]
+  },
+  {
+   "id": "ue",
+   "group": "ue",
+   "speed": 9,
+   "flow": {
+    "every": [9, 14],
+    "start": 2,
+    "active": {
+     "pos": [-230, 170],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "U",
+     "s": 5,
+     "dir": 1,
+     "lat": "lane"
+    },
+    {
+     "road": "U",
+     "s": 395,
+     "dir": 1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "uw",
+   "group": "uw",
+   "speed": 9,
+   "flow": {
+    "every": [9, 14],
+    "start": 6,
+    "active": {
+     "pos": [-230, 170],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "U",
+     "s": 395,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "U",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "id": "s0",
+   "crosswalk": "CWS",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.3,
+   "along": -1.2000000000000002,
+   "kind": "adult"
+  },
+  {
+   "id": "s1",
+   "crosswalk": "CWS",
+   "from": "right",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.8,
+   "along": -0.4,
+   "kind": "adult"
+  },
+  {
+   "id": "s2",
+   "crosswalk": "CWS",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 1.3,
+   "along": 0.4,
+   "kind": "child"
+  },
+  {
+   "id": "s3",
+   "crosswalk": "CWS",
+   "from": "right",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 1.8,
+   "along": 1.2000000000000002,
+   "kind": "adult"
+  },
+  {
+   "id": "s4",
+   "crosswalk": "CWS",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 2.3,
+   "along": -1.2000000000000002,
+   "kind": "adult"
+  },
+  {
+   "id": "s5",
+   "crosswalk": "CWS",
+   "from": "right",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 2.8,
+   "along": -0.4,
+   "kind": "adult"
+  },
+  {
+   "id": "n0",
+   "crosswalk": "CWN",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.3,
+   "along": -1.2000000000000002,
+   "kind": "adult"
+  },
+  {
+   "id": "n1",
+   "crosswalk": "CWN",
+   "from": "right",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.8,
+   "along": -0.4,
+   "kind": "adult"
+  },
+  {
+   "id": "n2",
+   "crosswalk": "CWN",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 1.3,
+   "along": 0.4,
+   "kind": "child"
+  },
+  {
+   "id": "n3",
+   "crosswalk": "CWN",
+   "from": "right",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 1.8,
+   "along": 1.2000000000000002,
+   "kind": "adult"
+  },
+  {
+   "id": "w0",
+   "crosswalk": "CWW",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.3,
+   "along": -1.2000000000000002,
+   "kind": "adult"
+  },
+  {
+   "id": "w1",
+   "crosswalk": "CWW",
+   "from": "right",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.8,
+   "along": -0.4,
+   "kind": "adult"
+  },
+  {
+   "id": "w2",
+   "crosswalk": "CWW",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 1.3,
+   "along": 0.4,
+   "kind": "child"
+  },
+  {
+   "id": "w3",
+   "crosswalk": "CWW",
+   "from": "right",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 1.8,
+   "along": 1.2000000000000002,
+   "kind": "adult"
+  },
+  {
+   "id": "e0",
+   "crosswalk": "CWE",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.3,
+   "along": -1.2000000000000002,
+   "kind": "adult"
+  },
+  {
+   "id": "e1",
+   "crosswalk": "CWE",
+   "from": "right",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.8,
+   "along": -0.4,
+   "kind": "adult"
+  },
+  {
+   "id": "e2",
+   "crosswalk": "CWE",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 1.3,
+   "along": 0.4,
+   "kind": "child"
+  },
+  {
+   "id": "d0",
+   "crosswalk": "CWD",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.3,
+   "along": -1.2000000000000002,
+   "kind": "adult"
+  },
+  {
+   "id": "d1",
+   "crosswalk": "CWD",
+   "from": "right",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 0.8,
+   "along": -0.4,
+   "kind": "adult"
+  },
+  {
+   "id": "d2",
+   "crosswalk": "CWD",
+   "from": "left",
+   "trigger": {
+    "dist": 95
+   },
+   "delay": 1.3,
+   "along": 0.4,
+   "kind": "child"
+  },
+  {
+   "id": "u1",
+   "crosswalk": "CWU",
+   "from": "left",
+   "trigger": {
+    "dist": 40
+   },
+   "delay": 1
+  },
+  {
+   "id": "u2",
+   "crosswalk": "CWU",
+   "from": "right",
+   "trigger": {
+    "dist": 40
+   },
+   "delay": 1.8,
+   "along": 0.9,
+   "kind": "child"
+  },
+  {
+   "path": [
+    {
+     "road": "Rs",
+     "s": 120,
+     "dir": 1,
+     "lat": 5.5
+    },
+    {
+     "road": "Rs",
+     "s": 160,
+     "dir": 1,
+     "lat": 5.5
+    }
+   ],
+   "speed": 1.1
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "Rs",
+    "s": 250,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Approaching the scramble crossing",
+   "hintJa": "スクランブル交差点へ"
+  },
+  {
+   "pos": {
+    "road": "Rw",
+    "s": 300,
+    "dir": -1,
+    "lat": "lane"
+   },
+   "r": 11,
+   "hint": "Turn LEFT onto the west road (indicator early!)",
+   "hintJa": "左折（合図を早めに）"
+  },
+  {
+   "pos": {
+    "road": "Rw",
+    "s": 120,
+    "dir": -1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Next: turn LEFT into the back street",
+   "hintJa": "裏通りへ左折"
+  },
+  {
+   "pos": {
+    "road": "Q",
+    "s": 120,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 8,
+   "hint": "Stop sign ahead, then turn RIGHT",
+   "hintJa": "一時停止の先を右折"
+  },
+  {
+   "pos": {
+    "road": "U",
+    "s": 60,
+    "dir": -1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Goal ahead",
+   "hintJa": "ゴールへ"
+  }
+ ]
+}

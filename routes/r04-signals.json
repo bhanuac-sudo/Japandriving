@@ -1,0 +1,571 @@
+{
+ "id": "r04-signals",
+ "title": "Traffic Lights",
+ "titleJa": "信号機",
+ "summary": "Green, yellow, red — plus the pedestrian signal: green man, flashing green, red man.",
+ "briefing": "Signals have three lights (green is on the LEFT, red on the RIGHT). Red: stop at the line. Yellow: STOP at the line unless you are too close to stop safely — it does not mean \"hurry\". Japan has no red-yellow phase. Pedestrian signals show a green walking man, then a FLASHING green (do not start crossing; finish if you already started), then red. When you turn on green you still give way to people crossing.",
+ "newRules": ["traffic-signal"],
+ "baseRules": ["sidewalk", "collision", "horn"],
+ "checklist": ["First light: it will change to yellow as you approach. Could you stop comfortably? Then you must.", "Wait at the stop line, not on the zebra crossing. Watch the pedestrians finish crossing.", "No turn on red in Japan unless an arrow permits it.", "Second light: turn LEFT on green — signal early and give way to pedestrians on the crossing."],
+ "briefSigns": ["signal-ahead"],
+ "topSpeedKmh": 45,
+ "speedLimit": 40,
+ "seed": 47,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "A",
+   "s": 12,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "A",
+   "p1": [0, 560],
+   "p2": [0, -200],
+   "width": 8,
+   "center": "yellow",
+   "name": "Main avenue",
+   "nameJa": "中央通り",
+   "sidewalk": 2.4
+  },
+  {
+   "id": "X1",
+   "p1": [-190, 330],
+   "p2": [190, 330],
+   "width": 8,
+   "center": "white",
+   "name": "First crossing",
+   "nameJa": "一丁目交差点",
+   "sidewalk": 2.2
+  },
+  {
+   "id": "X2",
+   "p1": [-190, 60],
+   "p2": [190, 60],
+   "width": 8,
+   "center": "white",
+   "name": "Second crossing",
+   "nameJa": "二丁目交差点",
+   "sidewalk": 2.2
+  }
+ ],
+ "intersections": [
+  {
+   "id": "X1i",
+   "cross": ["A", "X1"],
+   "r": 10
+  },
+  {
+   "id": "X2i",
+   "cross": ["A", "X2"],
+   "r": 10
+  }
+ ],
+ "controllers": [
+  {
+   "id": "CTL1",
+   "phases": [
+    {
+     "dur": 10,
+     "g": {
+      "ns": "G",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "W"
+     }
+    },
+    {
+     "dur": 4,
+     "g": {
+      "ns": "G",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "F"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "ns": "Y",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "ns": "R",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 6,
+     "g": {
+      "ns": "R",
+      "ew": "G",
+      "pNS": "W",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "ns": "R",
+      "ew": "G",
+      "pNS": "F",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "ns": "R",
+      "ew": "Y",
+      "pNS": "R",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "ns": "R",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "R"
+     }
+    }
+   ],
+   "waitFor": {
+    "zone": "ZS1",
+    "dist": 36,
+    "jumpTo": 2
+   }
+  },
+  {
+   "id": "CTL2",
+   "phases": [
+    {
+     "dur": 12,
+     "g": {
+      "ns": "G",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "W"
+     }
+    },
+    {
+     "dur": 4,
+     "g": {
+      "ns": "G",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "F"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "ns": "Y",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "ns": "R",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 6,
+     "g": {
+      "ns": "R",
+      "ew": "G",
+      "pNS": "W",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "ns": "R",
+      "ew": "G",
+      "pNS": "F",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "ns": "R",
+      "ew": "Y",
+      "pNS": "R",
+      "pEW": "R"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "ns": "R",
+      "ew": "R",
+      "pNS": "R",
+      "pEW": "R"
+     }
+    }
+   ],
+   "waitFor": {
+    "zone": "ZS2",
+    "dist": 48,
+    "jumpTo": 0
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "ZS1",
+   "rule": "signal",
+   "road": "A",
+   "dir": 1,
+   "cross": "X1",
+   "gap": 4.9,
+   "controller": "CTL1",
+   "group": "ns",
+   "sign": "signal-ahead",
+   "hintDist": 45,
+   "hint": "Signal ahead — if it turns YELLOW and you can stop, you MUST stop",
+   "hintJa": "黄色は止まれ（安全に止まれない場合を除く）"
+  },
+  {
+   "id": "CW1",
+   "rule": "crosswalk",
+   "road": "A",
+   "dir": 1,
+   "cross": "X1",
+   "gap": 4.9,
+   "controller": "CTL1",
+   "pedGroup": "pNS",
+   "draw": {
+    "stopLine": false
+   }
+  },
+  {
+   "id": "DS1",
+   "rule": "decor-signal",
+   "road": "A",
+   "dir": -1,
+   "cross": "X1",
+   "gap": 4.9,
+   "controller": "CTL1",
+   "group": "ns"
+  },
+  {
+   "id": "DS2",
+   "rule": "decor-signal",
+   "road": "X1",
+   "dir": 1,
+   "cross": "A",
+   "gap": 4.9,
+   "controller": "CTL1",
+   "group": "ew"
+  },
+  {
+   "id": "DS3",
+   "rule": "decor-signal",
+   "road": "X1",
+   "dir": -1,
+   "cross": "A",
+   "gap": 4.9,
+   "controller": "CTL1",
+   "group": "ew"
+  },
+  {
+   "id": "ZS2",
+   "rule": "signal",
+   "road": "A",
+   "dir": 1,
+   "cross": "X2",
+   "gap": 4.9,
+   "controller": "CTL2",
+   "group": "ns",
+   "sign": "signal-ahead",
+   "hintDist": 60,
+   "hint": "Green — but you are turning LEFT: indicator on early and give way to pedestrians",
+   "hintJa": "青でも左折車は歩行者優先"
+  },
+  {
+   "id": "CW2",
+   "rule": "crosswalk",
+   "road": "X2",
+   "dir": -1,
+   "cross": "A",
+   "gap": 4.9,
+   "controller": "CTL2",
+   "pedGroup": "pEW",
+   "draw": {
+    "stopLine": false
+   }
+  },
+  {
+   "id": "DS4",
+   "rule": "decor-signal",
+   "road": "A",
+   "dir": -1,
+   "cross": "X2",
+   "gap": 4.9,
+   "controller": "CTL2",
+   "group": "ns"
+  },
+  {
+   "id": "DS5",
+   "rule": "decor-signal",
+   "road": "X2",
+   "dir": 1,
+   "cross": "A",
+   "gap": 4.9,
+   "controller": "CTL2",
+   "group": "ew"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "x1e",
+   "group": "x1e",
+   "speed": 9,
+   "flow": {
+    "every": [5, 8],
+    "start": 1,
+    "active": {
+     "pos": [0, 330],
+     "r": 160
+    }
+   },
+   "path": [
+    {
+     "road": "X1",
+     "s": 5,
+     "dir": 1,
+     "lat": "lane"
+    },
+    {
+     "road": "X1",
+     "s": 375,
+     "dir": 1,
+     "lat": "lane"
+    }
+   ],
+   "stopAt": [
+    {
+     "at": {
+      "road": "X1",
+      "cross": "A",
+      "dir": 1,
+      "gap": 4.9,
+      "lat": "lane"
+     },
+     "controller": "CTL1",
+     "group": "ew"
+    }
+   ]
+  },
+  {
+   "id": "x1w",
+   "group": "x1w",
+   "speed": 9,
+   "flow": {
+    "every": [5, 8],
+    "start": 3,
+    "active": {
+     "pos": [0, 330],
+     "r": 160
+    }
+   },
+   "path": [
+    {
+     "road": "X1",
+     "s": 375,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "X1",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ],
+   "stopAt": [
+    {
+     "at": {
+      "road": "X1",
+      "cross": "A",
+      "dir": -1,
+      "gap": 4.9,
+      "lat": "lane"
+     },
+     "controller": "CTL1",
+     "group": "ew"
+    }
+   ]
+  },
+  {
+   "id": "a1s",
+   "group": "a1s",
+   "speed": 10,
+   "flow": {
+    "every": [7, 11],
+    "start": 2,
+    "active": {
+     "pos": [0, 330],
+     "r": 150
+    }
+   },
+   "path": [
+    {
+     "road": "A",
+     "s": 700,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "A",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ],
+   "stopAt": [
+    {
+     "at": {
+      "road": "A",
+      "cross": "X1",
+      "dir": -1,
+      "gap": 4.9,
+      "lat": "lane"
+     },
+     "controller": "CTL1",
+     "group": "ns"
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "id": "p1a",
+   "crosswalk": "CW1",
+   "from": "left",
+   "trigger": {
+    "dist": 80
+   },
+   "delay": 0.5,
+   "kind": "adult"
+  },
+  {
+   "id": "p1b",
+   "crosswalk": "CW1",
+   "from": "right",
+   "trigger": {
+    "dist": 80
+   },
+   "delay": 1.2,
+   "kind": "adult",
+   "along": 0.8
+  },
+  {
+   "id": "p1c",
+   "crosswalk": "CW1",
+   "from": "left",
+   "trigger": {
+    "dist": 80
+   },
+   "delay": 2,
+   "kind": "child",
+   "along": -0.8
+  },
+  {
+   "id": "p2a",
+   "crosswalk": "CW2",
+   "from": "left",
+   "trigger": {
+    "dist": 90
+   },
+   "delay": 0.5
+  },
+  {
+   "id": "p2b",
+   "crosswalk": "CW2",
+   "from": "right",
+   "trigger": {
+    "dist": 90
+   },
+   "delay": 0.8,
+   "along": 0.8
+  },
+  {
+   "id": "p2c",
+   "crosswalk": "CW2",
+   "from": "left",
+   "trigger": {
+    "dist": 90
+   },
+   "delay": 1.6,
+   "kind": "child",
+   "along": -0.8
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "A",
+    "s": 200,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Approach the signal",
+   "hintJa": "信号へ接近"
+  },
+  {
+   "pos": {
+    "road": "A",
+    "s": 275,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Green: go on. Next light ahead",
+   "hintJa": "青になったら進む"
+  },
+  {
+   "pos": {
+    "road": "A",
+    "s": 470,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Next: turn LEFT at the second signal",
+   "hintJa": "二つ目の信号を左折"
+  },
+  {
+   "pos": {
+    "road": "X2",
+    "s": 120,
+    "dir": -1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Goal ahead",
+   "hintJa": "ゴールへ"
+  }
+ ]
+}

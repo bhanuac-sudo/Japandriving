@@ -164,6 +164,14 @@ export class Renderer {
           ctx.lineTo(-s * 0.7, -s * 0.17); ctx.lineTo(s * 0.2, -s * 0.17); ctx.lineTo(s * 0.2, -s * 0.45); ctx.closePath(); ctx.fill();
           ctx.restore(); break;
         }
+        case 'triangle': {
+          // 前方優先道路: white inverted triangle painted on the NON-priority road
+          if (!ptInView(p, v, 6)) break;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.heading);
+          ctx.strokeStyle = 'rgba(244,244,240,0.9)'; ctx.lineWidth = 0.2; const z = p.size;
+          ctx.beginPath(); ctx.moveTo(z * 0.9, 0); ctx.lineTo(-z * 0.9, -z); ctx.lineTo(-z * 0.9, z); ctx.closePath(); ctx.stroke();
+          ctx.restore(); break;
+        }
         case 'diamond': {
           if (!ptInView(p, v, 6)) break;
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.heading);

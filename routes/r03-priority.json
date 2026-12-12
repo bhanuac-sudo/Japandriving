@@ -1,0 +1,411 @@
+{
+ "id": "r03-priority",
+ "title": "Who Goes First?",
+ "titleJa": "交差点の優先関係",
+ "summary": "Junctions with no signs or signals: wider road wins, then the vehicle from your left. Signal your turns.",
+ "briefing": "Most Tokyo back streets have no signals at all. The rule of thumb: (1) a priority road (優先道路) wins, (2) the clearly WIDER road wins, (3) otherwise the vehicle coming from your LEFT goes first. If you cannot see across, slow to a crawl (徐行). Turning right? Give way to oncoming traffic going straight or turning left. And signal 30 m before you turn.",
+ "newRules": ["right-of-way", "turn-signal"],
+ "baseRules": ["sidewalk", "collision", "horn"],
+ "checklist": ["Junction A: you are on the narrow street meeting a wider road — slow right down and give way.", "Junction B: equal streets — the car from your LEFT has priority. A car from your right should wait for you.", "Junction C: you turn RIGHT. Indicator on 30 m early, wait inside for oncoming traffic, then turn at walking pace.", "The white inverted triangle painted on the road (▽) warns that the road ahead has priority."],
+ "briefSigns": ["priority-road"],
+ "topSpeedKmh": 40,
+ "speedLimit": 40,
+ "seed": 31,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "P",
+   "s": 10,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "P",
+   "p1": [0, 520],
+   "p2": [0, -120],
+   "width": 5.4,
+   "center": "none",
+   "name": "Narrow street",
+   "nameJa": "細い道",
+   "sidewalk": 1.4
+  },
+  {
+   "id": "W1",
+   "p1": [-190, 380],
+   "p2": [190, 380],
+   "width": 9,
+   "center": "white",
+   "name": "Wide road",
+   "nameJa": "広い道路",
+   "sidewalk": 2.2
+  },
+  {
+   "id": "E1",
+   "p1": [-190, 230],
+   "p2": [190, 230],
+   "width": 5.4,
+   "center": "none",
+   "name": "Equal street",
+   "nameJa": "同じ幅の道",
+   "sidewalk": 1.4
+  },
+  {
+   "id": "T",
+   "p1": [-190, 60],
+   "p2": [190, 60],
+   "width": 8,
+   "center": "white",
+   "name": "Cross road",
+   "nameJa": "交差道路",
+   "sidewalk": 2
+  }
+ ],
+ "intersections": [
+  {
+   "id": "IA",
+   "cross": ["P", "W1"],
+   "r": 8.5
+  },
+  {
+   "id": "IB",
+   "cross": ["P", "E1"],
+   "r": 6.5
+  },
+  {
+   "id": "IC",
+   "cross": ["P", "T"],
+   "r": 7.5
+  }
+ ],
+ "marks": [
+  {
+   "t": "triangle",
+   "road": "P",
+   "dir": 1,
+   "cross": "W1",
+   "gap": 12,
+   "lat": "lane"
+  }
+ ],
+ "signs": [
+  {
+   "type": "priority-road",
+   "road": "W1",
+   "dir": 1,
+   "cross": "P",
+   "gap": 8
+  },
+  {
+   "type": "priority-road",
+   "road": "W1",
+   "dir": -1,
+   "cross": "P",
+   "gap": 8
+  }
+ ],
+ "zones": [
+  {
+   "id": "ZA",
+   "rule": "right-of-way",
+   "road": "P",
+   "dir": 1,
+   "cross": "W1",
+   "gap": 1.4,
+   "intersection": "IA",
+   "reason": "wide-road",
+   "yieldTo": ["w1e", "w1w"],
+   "requireSlow": true,
+   "hintDist": 40,
+   "hint": "You are on the NARROWER road — slow down (徐行) and give way to the wide road",
+   "hintJa": "狭い道は広い道に譲る・徐行"
+  },
+  {
+   "id": "ZB",
+   "rule": "right-of-way",
+   "road": "P",
+   "dir": 1,
+   "cross": "E1",
+   "gap": 1.2,
+   "intersection": "IB",
+   "reason": "left-priority",
+   "yieldTo": ["left-car"],
+   "requireSlow": true,
+   "hintDist": 40,
+   "hint": "Equal streets: the car from your LEFT goes first (左方優先)",
+   "hintJa": "左方優先：左から来る車が先"
+  },
+  {
+   "id": "ZC",
+   "rule": "right-of-way",
+   "mode": "turn-right",
+   "road": "P",
+   "dir": 1,
+   "cross": "T",
+   "gap": 1.5,
+   "intersection": "IC",
+   "reason": "right-turn",
+   "yieldTo": ["oncomingP"],
+   "eta": 3.6,
+   "hintDist": 55,
+   "hint": "Turning RIGHT: indicator on early, give way to oncoming traffic",
+   "hintJa": "右折：合図を早めに、直進車を優先"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "w1e",
+   "group": "w1e",
+   "speed": 9,
+   "flow": {
+    "every": [8, 13],
+    "start": 0,
+    "active": {
+     "pos": [0, 380],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "W1",
+     "s": 5,
+     "dir": 1,
+     "lat": "lane"
+    },
+    {
+     "road": "W1",
+     "s": 375,
+     "dir": 1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "w1w",
+   "group": "w1w",
+   "speed": 9,
+   "flow": {
+    "every": [8, 13],
+    "start": 4,
+    "active": {
+     "pos": [0, 380],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "W1",
+     "s": 375,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "W1",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "left-car",
+   "group": "left-car",
+   "speed": 6.5,
+   "trigger": {
+    "playerWithin": {
+     "pos": {
+      "road": "P",
+      "s": 243,
+      "dir": 1,
+      "lat": "lane"
+     },
+     "r": 6
+    }
+   },
+   "path": [
+    {
+     "road": "E1",
+     "s": 128,
+     "dir": 1,
+     "lat": "lane"
+    },
+    {
+     "road": "E1",
+     "s": 380,
+     "dir": 1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "right-car",
+   "group": "right-car",
+   "speed": 6,
+   "trigger": {
+    "playerWithin": {
+     "pos": {
+      "road": "P",
+      "s": 252,
+      "dir": 1,
+      "lat": "lane"
+     },
+     "r": 6
+    }
+   },
+   "path": [
+    {
+     "road": "E1",
+     "s": 330,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "E1",
+     "s": 10,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ],
+   "stopAt": [
+    {
+     "at": {
+      "road": "E1",
+      "cross": "P",
+      "dir": -1,
+      "gap": 2,
+      "lat": "lane"
+     },
+     "yieldPlayer": {
+      "pos": [0, 230],
+      "r": 24
+     }
+    }
+   ]
+  },
+  {
+   "id": "oncomingP",
+   "group": "oncomingP",
+   "speed": 10,
+   "flow": {
+    "every": [7, 11],
+    "start": 2,
+    "active": {
+     "pos": [0, 60],
+     "r": 150
+    }
+   },
+   "path": [
+    {
+     "road": "P",
+     "s": 635,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "P",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "path": [
+    {
+     "road": "P",
+     "s": 90,
+     "dir": 1,
+     "lat": 3.6
+    },
+    {
+     "road": "P",
+     "s": 130,
+     "dir": 1,
+     "lat": 3.6
+    }
+   ],
+   "speed": 1.1
+  },
+  {
+   "path": [
+    {
+     "road": "W1",
+     "s": 120,
+     "dir": 1,
+     "lat": 6
+    },
+    {
+     "road": "W1",
+     "s": 80,
+     "dir": 1,
+     "lat": 6
+    }
+   ],
+   "speed": 1
+  }
+ ],
+ "obstacles": [
+  {
+   "id": "pkB",
+   "pos": {
+    "road": "P",
+    "s": 230,
+    "dir": 1,
+    "lat": 3.4
+   },
+   "l": 4,
+   "w": 1.7,
+   "heading": -90,
+   "kind": "parked"
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "P",
+    "s": 178,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Cross the wide road — you must give way",
+   "hintJa": "広い道路を横断：譲る"
+  },
+  {
+   "pos": {
+    "road": "P",
+    "s": 332,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Keep going straight",
+   "hintJa": "そのまま直進"
+  },
+  {
+   "pos": {
+    "road": "P",
+    "s": 425,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Next: turn RIGHT onto the cross road",
+   "hintJa": "次の交差点を右折"
+  },
+  {
+   "pos": {
+    "road": "T",
+    "s": 300,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Goal ahead",
+   "hintJa": "ゴールへ"
+  }
+ ]
+}

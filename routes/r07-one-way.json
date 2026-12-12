@@ -1,0 +1,261 @@
+{
+ "id": "r07-one-way",
+ "title": "One-Way Streets",
+ "titleJa": "一方通行",
+ "summary": "Blue arrow = go that way only. Red disc with a bar = do not enter. Find the legal way in.",
+ "briefing": "Your delivery is on Sakura-koji, a one-way street (一方通行) that runs EAST. The compass arrow points straight at it from the main road — but turning in from Kiyomizu-dori would mean driving the wrong way, past the red \"no vehicle entry\" sign (車両進入禁止). Look for the blue arrow signs, plan a legal approach from the west end, and reach the goal without driving against the arrow — reversing counts too.",
+ "newRules": ["one-way"],
+ "baseRules": ["sidewalk", "collision", "horn"],
+ "checklist": ["Blue square with a white arrow = traffic may only travel in that direction.", "Red disc with a white bar = no vehicle may enter from this side.", "The shortest way is NOT always the legal way — go round the block.", "Reversing the wrong way along a one-way street is also a violation."],
+ "briefSigns": ["one-way", "no-entry"],
+ "topSpeedKmh": 40,
+ "speedLimit": 40,
+ "seed": 71,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "K",
+   "s": 10,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "K",
+   "p1": [0, 440],
+   "p2": [0, -100],
+   "width": 7.2,
+   "center": "yellow",
+   "name": "Kiyomizu-dori",
+   "nameJa": "清水通り",
+   "sidewalk": 2.2
+  },
+  {
+   "id": "L",
+   "p1": [-130, 440],
+   "p2": [-130, -100],
+   "width": 6.4,
+   "center": "white",
+   "name": "Ginza-dori",
+   "nameJa": "銀座通り",
+   "sidewalk": 2
+  },
+  {
+   "id": "S3",
+   "p1": [-190, 300],
+   "p2": [190, 300],
+   "width": 6.4,
+   "center": "white",
+   "name": "Connector",
+   "nameJa": "連絡道路",
+   "sidewalk": 1.8
+  },
+  {
+   "id": "SK",
+   "p1": [-190, 140],
+   "p2": [190, 140],
+   "width": 5.2,
+   "center": "none",
+   "name": "Sakura-koji (one-way)",
+   "nameJa": "桜小路（一方通行）",
+   "sidewalk": 1.6,
+   "oneWay": 1
+  },
+  {
+   "id": "RT",
+   "p1": [-190, -20],
+   "p2": [190, -20],
+   "width": 6.4,
+   "center": "white",
+   "name": "Ring road",
+   "nameJa": "環状道路",
+   "sidewalk": 1.8
+  }
+ ],
+ "intersections": [
+  {
+   "id": "I1",
+   "cross": ["K", "SK"],
+   "r": 8
+  },
+  {
+   "id": "I2",
+   "cross": ["L", "SK"],
+   "r": 8
+  },
+  {
+   "id": "I3",
+   "cross": ["K", "S3"],
+   "r": 8
+  },
+  {
+   "id": "I4",
+   "cross": ["L", "S3"],
+   "r": 8
+  },
+  {
+   "id": "I5",
+   "cross": ["K", "RT"],
+   "r": 8
+  },
+  {
+   "id": "I6",
+   "cross": ["L", "RT"],
+   "r": 8
+  }
+ ],
+ "marks": [
+  {
+   "t": "arrow",
+   "road": "SK",
+   "s": 40,
+   "dir": 1,
+   "lat": 0
+  },
+  {
+   "t": "arrow",
+   "road": "SK",
+   "s": 100,
+   "dir": 1,
+   "lat": 0
+  },
+  {
+   "t": "arrow",
+   "road": "SK",
+   "s": 250,
+   "dir": 1,
+   "lat": 0
+  },
+  {
+   "t": "arrow",
+   "road": "SK",
+   "s": 330,
+   "dir": 1,
+   "lat": 0
+  }
+ ],
+ "signs": [
+  {
+   "type": "one-way",
+   "road": "SK",
+   "dir": 1,
+   "cross": "L",
+   "gap": 5,
+   "params": {
+    "angle": 0
+   }
+  },
+  {
+   "type": "one-way",
+   "road": "SK",
+   "dir": 1,
+   "cross": "K",
+   "gap": 5,
+   "params": {
+    "angle": 0
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "NE1",
+   "rule": "no-entry",
+   "road": "SK",
+   "dir": -1,
+   "cross": "K",
+   "gap": 0.4,
+   "hintDist": 30,
+   "hint": "Red disc = NO ENTRY. This is the exit end of the one-way street",
+   "hintJa": "車両進入禁止：ここから入れない"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "oncomingK",
+   "group": "oncomingK",
+   "speed": 9,
+   "flow": {
+    "every": [8, 13],
+    "start": 2,
+    "active": {
+     "pos": [0, 300],
+     "r": 200
+    }
+   },
+   "path": [
+    {
+     "road": "K",
+     "s": 535,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "K",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "sk",
+   "group": "sk",
+   "speed": 6,
+   "flow": {
+    "every": [10, 15],
+    "start": 6,
+    "active": {
+     "pos": [-60, 140],
+     "r": 150
+    }
+   },
+   "path": [
+    {
+     "road": "SK",
+     "s": 5,
+     "dir": 1,
+     "lat": 0
+    },
+    {
+     "road": "SK",
+     "s": 375,
+     "dir": 1,
+     "lat": 0
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "path": [
+    {
+     "road": "SK",
+     "s": 60,
+     "dir": 1,
+     "lat": 3.6
+    },
+    {
+     "road": "SK",
+     "s": 100,
+     "dir": 1,
+     "lat": 3.6
+    }
+   ],
+   "speed": 1
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "SK",
+    "s": 120,
+    "dir": 1,
+    "lat": 0
+   },
+   "r": 8,
+   "hint": "Deliver to 桜小路 (one-way →). Find the LEGAL way in — look for the blue arrows",
+   "hintJa": "桜小路へ：一方通行の向きを守って入ろう"
+  }
+ ]
+}

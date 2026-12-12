@@ -1,0 +1,360 @@
+{
+ "id": "r08-narrow",
+ "title": "Narrow Streets",
+ "titleJa": "狭い道の作法",
+ "summary": "Tokyo back streets: who gives way when two cars cannot pass? Plus pedestrians and the exit onto a main road.",
+ "briefing": "This 4.4 m alley is too narrow for two cars to pass beside an obstacle. The law sets no strict priority here — the official manual (教則) and good manners say: if an obstacle is on YOUR side, stop before it and let oncoming traffic go first. If the obstacle is on THEIR side, they should wait for you (and you still go carefully). Slow to walking pace near pedestrians. Roads without a centre line now default to 30 km/h.",
+ "newRules": ["narrow-street"],
+ "baseRules": ["sidewalk", "collision", "horn"],
+ "checklist": ["Parked car on YOUR left, oncoming car approaching → stop before it and wait.", "Parked car on THEIR side → you have the right of way (they should wait), but pass slowly.", "Walk-pace past pedestrians: leave room and slow down.", "At the exit onto the wide road: slow, look, give way."],
+ "briefSigns": ["narrow-road", "priority-road"],
+ "topSpeedKmh": 35,
+ "speedLimit": 30,
+ "seed": 83,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "AV",
+   "s": 10,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "AV",
+   "p1": [0, 420],
+   "p2": [0, 150],
+   "width": 7,
+   "center": "yellow",
+   "name": "Avenue",
+   "nameJa": "大通り",
+   "sidewalk": 2
+  },
+  {
+   "id": "AL",
+   "p1": [0, 150],
+   "p2": [0, -160],
+   "width": 4.4,
+   "center": "none",
+   "name": "Back alley",
+   "nameJa": "路地",
+   "sidewalk": 0.7
+  },
+  {
+   "id": "WR",
+   "p1": [-190, -160],
+   "p2": [190, -160],
+   "width": 8.4,
+   "center": "white",
+   "name": "Wide road",
+   "nameJa": "広い道路",
+   "sidewalk": 2.2
+  }
+ ],
+ "intersections": [
+  {
+   "id": "IT",
+   "cross": ["AL", "WR"],
+   "r": 7
+  }
+ ],
+ "signs": [
+  {
+   "type": "narrow-road",
+   "road": "AL",
+   "dir": 1,
+   "s": 6
+  }
+ ],
+ "obstacles": [
+  {
+   "id": "park1",
+   "pos": {
+    "road": "AL",
+    "s": 225,
+    "dir": 1,
+    "lat": 1.25
+   },
+   "l": 4.2,
+   "w": 1.8,
+   "heading": -90,
+   "kind": "parked"
+  },
+  {
+   "id": "park2",
+   "pos": {
+    "road": "AL",
+    "s": 320,
+    "dir": 1,
+    "lat": -1.25
+   },
+   "l": 4.2,
+   "w": 1.8,
+   "heading": -90,
+   "kind": "parked"
+  }
+ ],
+ "zones": [
+  {
+   "id": "ZN1",
+   "rule": "narrow-yield",
+   "role": "player-yields",
+   "road": "AL",
+   "dir": 1,
+   "s": 219,
+   "len": 4.2,
+   "group": "oncoming1",
+   "obstacle": "a parked car",
+   "hintDist": 34,
+   "hint": "Parked car on YOUR side + oncoming car: stop and let them through",
+   "hintJa": "障害物が自分側：対向車を先に通す"
+  },
+  {
+   "id": "ZN2",
+   "rule": "narrow-yield",
+   "role": "oncoming-yields",
+   "road": "AL",
+   "dir": 1,
+   "s": 313,
+   "len": 4.2,
+   "group": "oncoming2",
+   "hintDist": 30,
+   "hint": "The parked car is on THEIR side — you may go, carefully",
+   "hintJa": "障害物が相手側：先に進める（慎重に）"
+  },
+  {
+   "id": "ZW",
+   "rule": "right-of-way",
+   "road": "AL",
+   "dir": 1,
+   "cross": "WR",
+   "gap": 1,
+   "intersection": "IT",
+   "reason": "wide-road",
+   "yieldTo": ["wre", "wrw"],
+   "requireSlow": true,
+   "hintDist": 36,
+   "hint": "Alley meets a wide road: slow down and give way",
+   "hintJa": "広い道路へ出る：徐行して譲る"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "oncoming1",
+   "group": "oncoming1",
+   "speed": 5,
+   "trigger": {
+    "playerWithin": {
+     "pos": {
+      "road": "AL",
+      "s": 188,
+      "dir": 1,
+      "lat": "lane"
+     },
+     "r": 6
+    }
+   },
+   "path": [
+    {
+     "road": "AL",
+     "s": 260,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "AL",
+     "s": 155,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "oncoming2",
+   "group": "oncoming2",
+   "speed": 5,
+   "trigger": {
+    "playerWithin": {
+     "pos": {
+      "road": "AL",
+      "s": 250,
+      "dir": 1,
+      "lat": "lane"
+     },
+     "r": 7
+    }
+   },
+   "path": [
+    {
+     "road": "AL",
+     "s": 400,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "AL",
+     "s": 155,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ],
+   "stopAt": [
+    {
+     "at": {
+      "road": "AL",
+      "s": 328,
+      "dir": -1,
+      "lat": "lane"
+     },
+     "yieldPlayer": {
+      "pos": {
+       "road": "AL",
+       "s": 318,
+       "dir": 1,
+       "lat": 0
+      },
+      "r": 26
+     }
+    }
+   ]
+  },
+  {
+   "id": "wre",
+   "group": "wre",
+   "speed": 9,
+   "flow": {
+    "every": [9, 14],
+    "start": 2,
+    "active": {
+     "pos": [0, -160],
+     "r": 120
+    }
+   },
+   "path": [
+    {
+     "road": "WR",
+     "s": 5,
+     "dir": 1,
+     "lat": "lane"
+    },
+    {
+     "road": "WR",
+     "s": 375,
+     "dir": 1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "wrw",
+   "group": "wrw",
+   "speed": 9,
+   "flow": {
+    "every": [9, 14],
+    "start": 6,
+    "active": {
+     "pos": [0, -160],
+     "r": 120
+    }
+   },
+   "path": [
+    {
+     "road": "WR",
+     "s": 375,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "WR",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "id": "walker",
+   "path": [
+    {
+     "road": "AL",
+     "s": 382,
+     "dir": 1,
+     "lat": 2.55
+    },
+    {
+     "road": "AL",
+     "s": 412,
+     "dir": 1,
+     "lat": 2.55
+    }
+   ],
+   "speed": 1
+  },
+  {
+   "path": [
+    {
+     "road": "AL",
+     "s": 175,
+     "dir": 1,
+     "lat": -2.7
+    },
+    {
+     "road": "AL",
+     "s": 158,
+     "dir": 1,
+     "lat": -2.7
+    }
+   ],
+   "speed": 0.9
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "AV",
+    "s": 262,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Enter the alley — 30 km/h limit, no centre line",
+   "hintJa": "路地へ：中央線なし＝30km/h"
+  },
+  {
+   "pos": {
+    "road": "AL",
+    "s": 270,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 7,
+   "hint": "Parked cars and oncoming traffic ahead",
+   "hintJa": "駐車車両と対向車に注意"
+  },
+  {
+   "pos": {
+    "road": "AL",
+    "s": 435,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 7,
+   "hint": "Walk-pace past the pedestrian",
+   "hintJa": "歩行者の側方は徐行"
+  },
+  {
+   "pos": {
+    "road": "WR",
+    "s": 290,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Turn onto the wide road and reach the goal",
+   "hintJa": "広い道路へ出てゴール"
+  }
+ ]
+}

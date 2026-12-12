@@ -81,4 +81,30 @@ export function placeOnRoad(game, road, s, dir = 1, kmh = 0, lat = 'lane') {
   const p = game.world.pos({ road, s, dir, lat });
   game.teleport(p.x, p.y, (p.heading * 180) / Math.PI, kmh);
 }
+// ---------------------------------------------------------------- generic "approach a zone" driver
+// mode 'bad'  : cruise straight through at `kmh`.
+// mode 'good' : stop at the line, wait `hold` s and until `clear()` says the way is free, then creep on.
+export const approach = ({ road, startS, zone, kmh = 30, mode, hold = 1.6, clearFn = null, past = 8, maxT = 60 }) => {
+  const g = window.__jd, H = { runUntil, lanePilot, stopProfile, pilotWith, placeOnRoad, relToZone, trafficNear, viol, DT };
+  const z = g.world.zoneById[zone];
+  H.placeOnRoad(g, road, startS, 1, mode === 'bad' ? kmh : 20);
+  if (mode === 'bad') {
+    H.runUntil(g, maxT, () => H.relToZone(g, z) > past, H.lanePilot(g, { road, speed: kmh }));
+  } else {
+    const prof = H.stopProfile(g, z, { gap: 0.8, cruise: Math.min(kmh, 25) });
+    let held = 0;
+    H.runUntil(g, maxT, () => H.relToZone(g, z) > past, H.pilotWith(g, { road }, () => {
+      const v = prof();
+      if (v === 0 && Math.abs(g.car.speed) < 0.1) held += H.DT;
+      return held > hold && (!clearFn || clearFn(g, H)) ? 12 : v;
+    }));
+  }
+  return { g, H, z };
+};
+export const verdict = (g, H0, rule, keyPart, mode) => {
+  const bad = g.rules.violations.filter((v) => v.rule === rule && v.key.includes(keyPart));
+  return { ok: mode === 'good' ? g.rules.violations.length === 0 : bad.length > 0, detail: JSON.stringify(viol(g)) };
+};
+
+
 export { angleDiff, KMH, fwd, clamp, CAR, carFront };

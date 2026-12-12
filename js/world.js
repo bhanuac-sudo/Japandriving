@@ -281,6 +281,7 @@ export class World {
   _resolveMark(m) {
     if (m.t === 'arrow') { const p = this.pos(m); return { type: 'arrow', x: p.x, y: p.y, heading: p.heading, size: m.size || 3 }; }
     if (m.t === 'text') { const p = this.pos(m); return { type: 'text', text: m.text, x: p.x, y: p.y, heading: p.heading, size: m.size || 3 }; }
+    if (m.t === 'triangle') { const p = this.pos(m); return { type: 'triangle', x: p.x, y: p.y, heading: p.heading, size: m.size || 1.6 }; }
     if (m.t === 'zebra') { const p = this.pos(m); return { type: 'crosswalk', cx: p.x, cy: p.y, heading: p.heading, depth: m.depth || 3.6, width: this.roadById[m.road].width }; }
     return m;
   }
@@ -369,7 +370,7 @@ export class World {
       x: def.path[0].x, y: def.path[0].y, heading: def.path[0].heading, path: def.path, cum: def.cum, len: def.len,
       color: def.color || NPC_COLORS[Math.floor(this.rng() * NPC_COLORS.length)], stopAt: (def.stopAt || []).map((s) => ({ ...s })),
       blink: def.blink || 0, w: 1.75, l: 4.2, waiting: 0, braked: false, wasBraking: false, kind: def.kind || 'car', hold: def.hold || 0,
-      yieldTimer: 0,
+      yieldTimer: 0, holdCrossing: def.holdCrossing || null, holdAfter: def.holdAfter ?? 3,
     };
     this.npcs.push(car);
     return car;
@@ -407,6 +408,13 @@ export class World {
     }
 
     for (const n of this.npcs) {
+      if (n.holdCrossing) {
+        // queued car: stays put until the train has gone and the barrier is up, then a few seconds more
+        const c = this.crossings.find((x) => x.zone.id === n.holdCrossing);
+        const tr = this.trains.find((x) => x.crossing === n.holdCrossing);
+        if (c && (c.state !== 'idle' || (tr && !tr.done))) { n.speed = 0; continue; }
+        if (c && n.holdAfter > 0) { n.holdAfter -= dt; n.speed = 0; continue; }
+      }
       if (n.hold > 0) { n.hold -= dt; n.speed = 0; continue; }
       // target speed from various constraints
       let target = n.vmax;
@@ -479,7 +487,7 @@ export class World {
           const stopped = Math.abs(player.speed) < 0.6 && pd < 16;
           go = passed || stopped || pd > 48;
         }
-        if (p.dartOut) { go = pd < 20 && Math.abs(player.speed) > 0.1 && p.timer > 0.3; }
+        if (p.dartOut) { go = pd < (p.trigger.run ?? 26) && Math.abs(player.speed) > 0.1 && p.timer > 0.3; }
         if (go) p.state = 'crossing';
       } else if (p.state === 'crossing') {
         const dx = p.ex - p.x, dy = p.ey - p.y, dd = Math.hypot(dx, dy);
@@ -721,7 +729,10 @@ export class World {
         const z = this.zoneById[c.waitFor.zone];
         const fr = z.frame;
         const rel = (car.x - fr.x) * fr.f.x + (car.y - fr.y) * fr.f.y;       // negative = before the line
-        if (-rel < c.waitFor.dist && rel < 0) c.frozen = false;
+        if (-rel < c.waitFor.dist && rel < 0) {
+          c.frozen = false;
+          if (c.waitFor.jumpTo != null) { c.idx = c.waitFor.jumpTo; c.t = 0; c.state = c.phases[c.idx].g; }
+        }
       } else this._advanceController(c, dt);
     }
     this._updateCrossings(dt, car);

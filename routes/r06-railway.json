@@ -1,0 +1,229 @@
+{
+ "id": "r06-railway",
+ "title": "Railway Crossings",
+ "titleJa": "踏切",
+ "summary": "Stop, look, listen — at EVERY level crossing, even with the barrier up and no train in sight.",
+ "briefing": "Before every 踏切 you must stop just before the crossing, check both ways, and only then go — even when the barrier is up and the track looks empty. Never enter when the alarm rings or the barrier is moving, and never enter if traffic ahead means you could get stuck on the tracks. (The only exception is a crossing with its own green traffic signal.)",
+ "newRules": ["level-crossing"],
+ "baseRules": ["sidewalk", "collision", "horn"],
+ "checklist": ["Crossing 1: barrier up, no train. You STILL stop and look.", "Crossing 2: the alarm starts as you approach. Wait for the train and the barrier to rise fully.", "Crossing 3: the alarm may start after you have stopped. Stay stopped. A car queue ahead means the exit is not clear — wait.", "Keep left on the crossing and never stop on the rails."],
+ "briefSigns": ["railway", "stop"],
+ "topSpeedKmh": 40,
+ "speedLimit": 40,
+ "seed": 61,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "R",
+   "s": 10,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "R",
+   "p1": [0, 520],
+   "p2": [0, -200],
+   "width": 6.4,
+   "center": "yellow",
+   "name": "Station road",
+   "nameJa": "駅前通り",
+   "sidewalk": 2
+  }
+ ],
+ "rails": [
+  {
+   "id": "RA",
+   "p1": [-220, 330],
+   "p2": [220, 330],
+   "tracks": 2
+  },
+  {
+   "id": "RB",
+   "p1": [-220, 130],
+   "p2": [220, 130],
+   "tracks": 2
+  },
+  {
+   "id": "RC",
+   "p1": [-220, -70],
+   "p2": [220, -70],
+   "tracks": 2
+  }
+ ],
+ "zones": [
+  {
+   "id": "LC1",
+   "rule": "level-crossing",
+   "road": "R",
+   "dir": 1,
+   "rail": "RA",
+   "hintDist": 45,
+   "hint": "Railway crossing: stop at the line and LOOK even if the barrier is up",
+   "hintJa": "踏切：必ず一時停止して安全確認"
+  },
+  {
+   "id": "LC2",
+   "rule": "level-crossing",
+   "road": "R",
+   "dir": 1,
+   "rail": "RB",
+   "trigger": {
+    "dist": 75
+   },
+   "hintDist": 55,
+   "hint": "Alarm sounding? Do not enter — wait for the train AND the barrier",
+   "hintJa": "警報機が鳴ったら進入禁止"
+  },
+  {
+   "id": "LC3",
+   "rule": "level-crossing",
+   "road": "R",
+   "dir": 1,
+   "rail": "RC",
+   "trigger": {
+    "afterStop": 2.5
+   },
+   "hintDist": 55,
+   "hint": "Stop and check — and stay stopped if the alarm starts",
+   "hintJa": "停止後に警報が鳴ったら待つ"
+  }
+ ],
+ "trains": [
+  {
+   "id": "T2",
+   "rail": "RB",
+   "crossing": "LC2",
+   "dir": 1,
+   "speed": 17,
+   "length": 48,
+   "leadTime": 12
+  },
+  {
+   "id": "T3",
+   "rail": "RC",
+   "crossing": "LC3",
+   "dir": -1,
+   "speed": 17,
+   "length": 60,
+   "leadTime": 11
+  }
+ ],
+ "npcs": [
+  {
+   "id": "queue",
+   "group": "queue",
+   "speed": 5,
+   "kind": "car",
+   "holdCrossing": "LC3",
+   "holdAfter": 3.5,
+   "path": [
+    {
+     "road": "R",
+     "s": 593,
+     "dir": 1,
+     "lat": "lane"
+    },
+    {
+     "road": "R",
+     "s": 700,
+     "dir": 1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "oncomingR",
+   "group": "oncomingR",
+   "speed": 9,
+   "flow": {
+    "every": [10, 16],
+    "start": 5,
+    "active": {
+     "pos": [0, 100],
+     "r": 260
+    }
+   },
+   "path": [
+    {
+     "road": "R",
+     "s": 700,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "R",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "path": [
+    {
+     "road": "R",
+     "s": 100,
+     "dir": 1,
+     "lat": 4.5
+    },
+    {
+     "road": "R",
+     "s": 150,
+     "dir": 1,
+     "lat": 4.5
+    }
+   ],
+   "speed": 1
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "R",
+    "s": 160,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Station road — railway crossings ahead",
+   "hintJa": "踏切が続く"
+  },
+  {
+   "pos": {
+    "road": "R",
+    "s": 340,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Cross only when it is safe",
+   "hintJa": "安全を確認して通過"
+  },
+  {
+   "pos": {
+    "road": "R",
+    "s": 520,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Third crossing ahead",
+   "hintJa": "三つ目の踏切"
+  },
+  {
+   "pos": {
+    "road": "R",
+    "s": 690,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Goal ahead",
+   "hintJa": "ゴールへ"
+  }
+ ]
+}

@@ -1,0 +1,371 @@
+{
+ "id": "r09-speed",
+ "title": "Speed Limits & School Zones",
+ "titleJa": "最高速度・スクールゾーン",
+ "summary": "Posted limits, Zone 30 residential areas and school zones — and why 30 km/h matters.",
+ "briefing": "A white disc with a red ring is a MAXIMUM speed. It applies from the sign until a different limit or an end-of-restriction sign. With no sign: 60 km/h on roads with a centre line, and since 1 September 2026 just 30 km/h on roads without one. Zone 30 areas and school zones are signed at 30 km/h — children run out from between parked cars. Watch your speed in the HUD: the limit disc turns red-pulsing when you are over.",
+ "newRules": ["speed-limit"],
+ "baseRules": ["sidewalk", "collision", "horn"],
+ "checklist": ["Read each limit sign as you pass it — the HUD disc follows what you passed.", "Zone 30 covers the whole residential area, including side streets.", "School zone: 30 km/h, crossing guards and sudden runners. Be ready to stop.", "At 30 km/h you stop in ~13 m; at 50 km/h in ~27 m."],
+ "briefSigns": ["speed", "zone30", "school-ahead", "speed-end"],
+ "briefSpeed": 40,
+ "topSpeedKmh": 70,
+ "speedLimit": 60,
+ "seed": 97,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "SP",
+   "s": 10,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "SP",
+   "p1": [0, 600],
+   "p2": [0, -300],
+   "width": 7,
+   "center": "white",
+   "name": "Gakuen-dori",
+   "nameJa": "学園通り",
+   "sidewalk": 2.4
+  },
+  {
+   "id": "XA",
+   "p1": [-190, 200],
+   "p2": [190, 200],
+   "width": 5.4,
+   "center": "none",
+   "name": "Residential street",
+   "nameJa": "住宅街",
+   "sidewalk": 1.4
+  },
+  {
+   "id": "XB",
+   "p1": [-190, 130],
+   "p2": [190, 130],
+   "width": 5.4,
+   "center": "none",
+   "name": "Residential street",
+   "nameJa": "住宅街",
+   "sidewalk": 1.4
+  },
+  {
+   "id": "XC",
+   "p1": [-190, -20],
+   "p2": [190, -20],
+   "width": 5.4,
+   "center": "none",
+   "name": "Residential street",
+   "nameJa": "住宅街",
+   "sidewalk": 1.4
+  }
+ ],
+ "intersections": [
+  {
+   "id": "XAi",
+   "cross": ["SP", "XA"],
+   "r": 7
+  },
+  {
+   "id": "XBi",
+   "cross": ["SP", "XB"],
+   "r": 7
+  },
+  {
+   "id": "XCi",
+   "cross": ["SP", "XC"],
+   "r": 7
+  }
+ ],
+ "zones": [
+  {
+   "id": "L50",
+   "rule": "speed-zone",
+   "road": "SP",
+   "dir": 1,
+   "from": {
+    "s": 40
+   },
+   "to": {
+    "s": 170
+   },
+   "limit": 50,
+   "kind": "limit",
+   "draw": {
+    "endSign": false
+   },
+   "hint": "Posted limit: 50 km/h",
+   "hintJa": "最高速度50km/h",
+   "hintDist": 20
+  },
+  {
+   "id": "L40",
+   "rule": "speed-zone",
+   "road": "SP",
+   "dir": 1,
+   "from": {
+    "s": 170
+   },
+   "to": {
+    "s": 330
+   },
+   "limit": 40,
+   "kind": "limit",
+   "draw": {
+    "endSign": false
+   },
+   "hint": "Now 40 km/h",
+   "hintJa": "最高速度40km/h",
+   "hintDist": 20
+  },
+  {
+   "id": "Z30",
+   "rule": "speed-zone",
+   "road": "SP",
+   "dir": 1,
+   "from": {
+    "s": 330
+   },
+   "to": {
+    "s": 520
+   },
+   "limit": 30,
+   "kind": "zone30",
+   "draw": {
+    "endSign": false
+   },
+   "hint": "Zone 30: 30 km/h in the whole residential area",
+   "hintJa": "ゾーン30：区域内は30km/h",
+   "hintDist": 25
+  },
+  {
+   "id": "SCH",
+   "rule": "speed-zone",
+   "road": "SP",
+   "dir": 1,
+   "from": {
+    "s": 520
+   },
+   "to": {
+    "s": 660
+   },
+   "limit": 30,
+   "kind": "school",
+   "hint": "School zone: 30 km/h — children may run out",
+   "hintJa": "スクールゾーン：30km/h・飛び出し注意",
+   "hintDist": 35
+  },
+  {
+   "id": "CWS",
+   "rule": "crosswalk",
+   "road": "SP",
+   "dir": 1,
+   "s": 590,
+   "hintDist": 30,
+   "hint": "School crossing: stop for the children",
+   "hintJa": "通学路の横断歩道：児童優先"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "oncomingSP",
+   "group": "oncomingSP",
+   "speed": 8,
+   "flow": {
+    "every": [10, 16],
+    "start": 4,
+    "active": {
+     "pos": [0, 100],
+     "r": 300
+    }
+   },
+   "path": [
+    {
+     "road": "SP",
+     "s": 895,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "SP",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  }
+ ],
+ "obstacles": [
+  {
+   "id": "pk1",
+   "pos": {
+    "road": "SP",
+    "s": 548,
+    "dir": 1,
+    "lat": 4.6
+   },
+   "l": 4.2,
+   "w": 1.7,
+   "heading": -90,
+   "kind": "parked"
+  },
+  {
+   "id": "pk2",
+   "pos": {
+    "road": "SP",
+    "s": 556,
+    "dir": 1,
+    "lat": 4.6
+   },
+   "l": 4.2,
+   "w": 1.7,
+   "heading": -90,
+   "kind": "parked",
+   "color": "#2c6fbb"
+  }
+ ],
+ "peds": [
+  {
+   "id": "k1",
+   "crosswalk": "CWS",
+   "from": "left",
+   "kind": "child",
+   "trigger": {
+    "dist": 60
+   },
+   "delay": 1,
+   "speed": 1.3
+  },
+  {
+   "id": "k2",
+   "crosswalk": "CWS",
+   "from": "left",
+   "kind": "child",
+   "trigger": {
+    "dist": 60
+   },
+   "delay": 1.8,
+   "speed": 1.3,
+   "along": 0.9
+  },
+  {
+   "id": "k3",
+   "crosswalk": "CWS",
+   "from": "right",
+   "kind": "child",
+   "trigger": {
+    "dist": 60
+   },
+   "delay": 2.5,
+   "speed": 1.3,
+   "along": -0.9
+  },
+  {
+   "id": "dart",
+   "crosswalk": "CWS",
+   "from": "left",
+   "kind": "child",
+   "dartOut": true,
+   "along": -30,
+   "trigger": {
+    "dist": 90,
+    "run": 30
+   },
+   "speed": 1.3
+  },
+  {
+   "path": [
+    {
+     "road": "SP",
+     "s": 120,
+     "dir": 1,
+     "lat": 4.8
+    },
+    {
+     "road": "SP",
+     "s": 160,
+     "dir": 1,
+     "lat": 4.8
+    }
+   ],
+   "speed": 1.1
+  },
+  {
+   "path": [
+    {
+     "road": "SP",
+     "s": 400,
+     "dir": 1,
+     "lat": -4.8
+    },
+    {
+     "road": "SP",
+     "s": 440,
+     "dir": 1,
+     "lat": -4.8
+    }
+   ],
+   "speed": 1
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "SP",
+    "s": 110,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Check each limit sign as you pass it",
+   "hintJa": "標識の最高速度を確認"
+  },
+  {
+   "pos": {
+    "road": "SP",
+    "s": 260,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Next limit ahead",
+   "hintJa": "次の速度規制"
+  },
+  {
+   "pos": {
+    "road": "SP",
+    "s": 420,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Zone 30 — residential area",
+   "hintJa": "ゾーン30"
+  },
+  {
+   "pos": {
+    "road": "SP",
+    "s": 560,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "School zone ahead",
+   "hintJa": "スクールゾーン"
+  },
+  {
+   "pos": {
+    "road": "SP",
+    "s": 720,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Goal ahead",
+   "hintJa": "ゴールへ"
+  }
+ ]
+}

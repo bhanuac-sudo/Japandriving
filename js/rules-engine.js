@@ -320,6 +320,8 @@ export class RulesEngine {
         st.dist += Math.abs(vel) * P.dt; st.road = ra.road;
         if (st.dist > 3) {
           st.dist = 0;
+          // entering through a signed no-entry mouth was already penalised
+          if (this.violations.some((q) => q.key.startsWith('noentry:') && this.time - q.time < 10)) return;
           this.flag({
             rule: 'one-way', key: 'one-way:' + ra.road.id, severity: 'critical', cooldown: 12, x: car.x, y: car.y,
             title: 'Wrong way on a one-way street', titleJa: '通行禁止違反（逆走）',
@@ -753,6 +755,7 @@ export class RulesEngine {
 
   _narrowYield(z, P) {
     const { st, rel, crossed } = this._atLine(z, P);
+    this._trackStop(st, rel, P, -14, 0.4);
     if (!crossed) return;
     if (z.role === 'player-yields') {
       const fr = z.frame;
@@ -772,6 +775,8 @@ export class RulesEngine {
           why: 'On a narrow street the driver whose side is blocked must stop or slow before the obstacle and let oncoming traffic pass first (交通の方法に関する教則). Forcing through leaves neither car room and can cause a collision or a standoff.',
           tip: 'Stop a car-length before the obstacle, flash your lights or wave the other driver through, then go.',
         });
+      } else if (st.stopT > 0.4) {
+        this.praise('narrow:' + z.id, 'Good: you waited for the oncoming car, then passed');
       } else {
         this.praise('narrow:' + z.id, 'Good: no oncoming traffic, so you passed the obstacle safely');
       }

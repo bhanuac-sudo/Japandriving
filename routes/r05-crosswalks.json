@@ -1,0 +1,301 @@
+{
+ "id": "r05-crosswalks",
+ "title": "Pedestrians First",
+ "titleJa": "横断歩道",
+ "summary": "At a zebra crossing, someone crossing — or about to cross — means you stop.",
+ "briefing": "On a 横断歩道 pedestrians win, always. Approach every crossing slowly enough to stop. If anyone is crossing or clearly about to cross, stop BEFORE the stop line and let them finish — even if they are on the far side of the road. Never stop on the stripes, never honk to hurry people, and when you turn into a side street give way to anyone crossing it.",
+ "newRules": ["crosswalk"],
+ "baseRules": ["sidewalk", "collision", "horn"],
+ "checklist": ["A painted diamond (◇) and a blue crossing sign warn you ~30 m before an unsignalled crossing.", "Look at the kerb as well as the stripes: a person waiting means STOP.", "Slow people (children, elderly) need more time. Be patient.", "Turning into the side street at the end? Pedestrians crossing it still win."],
+ "briefSigns": ["crosswalk"],
+ "topSpeedKmh": 40,
+ "speedLimit": 40,
+ "seed": 59,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "B",
+   "s": 10,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "B",
+   "p1": [0, 500],
+   "p2": [0, -100],
+   "width": 7,
+   "center": "white",
+   "name": "Shopping street",
+   "nameJa": "商店街通り",
+   "sidewalk": 2.6
+  },
+  {
+   "id": "C",
+   "p1": [-190, 70],
+   "p2": [190, 70],
+   "width": 6,
+   "center": "white",
+   "name": "Side street",
+   "nameJa": "横町",
+   "sidewalk": 1.8
+  }
+ ],
+ "intersections": [
+  {
+   "id": "IJ",
+   "cross": ["B", "C"],
+   "r": 8
+  }
+ ],
+ "zones": [
+  {
+   "id": "CW1",
+   "rule": "crosswalk",
+   "road": "B",
+   "dir": 1,
+   "s": 100,
+   "hint": "Crossing ahead — someone is already crossing: STOP",
+   "hintJa": "横断中の歩行者がいる：一時停止"
+  },
+  {
+   "id": "CW2",
+   "rule": "crosswalk",
+   "road": "B",
+   "dir": 1,
+   "s": 195,
+   "hint": "Pedestrian waiting at the kerb = about to cross: STOP",
+   "hintJa": "渡ろうとする歩行者にも停止"
+  },
+  {
+   "id": "CW3",
+   "rule": "crosswalk",
+   "road": "B",
+   "dir": 1,
+   "s": 300,
+   "hint": "Take your time — children and elderly cross slowly",
+   "hintJa": "ゆっくり渡る人を待つ"
+  },
+  {
+   "id": "CWC",
+   "rule": "crosswalk",
+   "road": "C",
+   "dir": -1,
+   "cross": "B",
+   "gap": 3,
+   "draw": {
+    "diamond": false
+   },
+   "signDist": 10,
+   "hint": "Turning left: give way to anyone crossing the side street",
+   "hintJa": "左折先の横断歩道は歩行者優先"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "oncomingB",
+   "group": "oncomingB",
+   "speed": 9,
+   "flow": {
+    "every": [9, 14],
+    "start": 4,
+    "active": {
+     "pos": [0, 250],
+     "r": 200
+    }
+   },
+   "path": [
+    {
+     "road": "B",
+     "s": 595,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "B",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "id": "a1",
+   "crosswalk": "CW1",
+   "from": "left",
+   "mode": "bold",
+   "trigger": {
+    "dist": 42
+   },
+   "delay": 0.3
+  },
+  {
+   "id": "a2",
+   "crosswalk": "CW1",
+   "from": "right",
+   "mode": "bold",
+   "trigger": {
+    "dist": 42
+   },
+   "delay": 1,
+   "along": 0.9
+  },
+  {
+   "id": "b1",
+   "crosswalk": "CW2",
+   "from": "right",
+   "trigger": {
+    "dist": 70
+   },
+   "delay": 1.5
+  },
+  {
+   "id": "b2",
+   "crosswalk": "CW2",
+   "from": "right",
+   "trigger": {
+    "dist": 70
+   },
+   "delay": 2.2,
+   "along": 0.9,
+   "kind": "child"
+  },
+  {
+   "id": "c1",
+   "crosswalk": "CW3",
+   "from": "left",
+   "speed": 0.8,
+   "trigger": {
+    "dist": 60
+   },
+   "delay": 0.5
+  },
+  {
+   "id": "c2",
+   "crosswalk": "CW3",
+   "from": "left",
+   "speed": 1.5,
+   "trigger": {
+    "dist": 60
+   },
+   "delay": 1,
+   "kind": "child",
+   "along": 0.9
+  },
+  {
+   "id": "d1",
+   "crosswalk": "CWC",
+   "from": "left",
+   "mode": "bold",
+   "trigger": {
+    "dist": 30
+   },
+   "delay": 0.5
+  },
+  {
+   "id": "d2",
+   "crosswalk": "CWC",
+   "from": "right",
+   "mode": "bold",
+   "trigger": {
+    "dist": 30
+   },
+   "delay": 1.5,
+   "along": 0.9
+  },
+  {
+   "path": [
+    {
+     "road": "B",
+     "s": 60,
+     "dir": 1,
+     "lat": 4.6
+    },
+    {
+     "road": "B",
+     "s": 20,
+     "dir": 1,
+     "lat": 4.6
+    }
+   ],
+   "speed": 1
+  },
+  {
+   "path": [
+    {
+     "road": "B",
+     "s": 240,
+     "dir": 1,
+     "lat": -4.6
+    },
+    {
+     "road": "B",
+     "s": 280,
+     "dir": 1,
+     "lat": -4.6
+    }
+   ],
+   "speed": 1.1
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "B",
+    "s": 70,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Shopping street — watch the crossings",
+   "hintJa": "商店街：横断歩道に注意"
+  },
+  {
+   "pos": {
+    "road": "B",
+    "s": 160,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Keep left, keep slow",
+   "hintJa": "左側通行・徐行"
+  },
+  {
+   "pos": {
+    "road": "B",
+    "s": 250,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Next crossing ahead",
+   "hintJa": "次の横断歩道"
+  },
+  {
+   "pos": {
+    "road": "B",
+    "s": 405,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Next: turn LEFT into the side street",
+   "hintJa": "次を左折"
+  },
+  {
+   "pos": {
+    "road": "C",
+    "s": 80,
+    "dir": -1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Goal ahead",
+   "hintJa": "ゴールへ"
+  }
+ ]
+}

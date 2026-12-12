@@ -112,6 +112,136 @@ await scenario(browser, 'r2 stop: pulling out in front of priority traffic → v
   return { ok: H.hasViol(g, 'stop-sign', 'stop-yield') || H.hasViol(g, 'collision'), detail: JSON.stringify(H.viol(g)) };
 });
 
+// ---------------------------------------------------------------- R3 priority
+const r3 = (mode) => {
+  const o = window.H.approach({ road: 'P', startS: 120, zone: 'ZA', mode, kmh: 32,
+    clearFn: (g, H) => !H.trafficNear(g, ['w1e', 'w1w'], 0, 380, 32) });
+  return window.H.verdict(o.g, o.H, 'right-of-way', '', mode);
+};
+await scenario(browser, 'r3 priority: narrow→wide road, charging through → violation', 'r03-priority', r3, 'bad');
+await scenario(browser, 'r3 priority: narrow→wide road, stop and wait → no violation', 'r03-priority', r3, 'good');
+
+// ---------------------------------------------------------------- R4 traffic signals
+const r4 = (mode) => {
+  const g = window.__jd, H = window.H;
+  const z = g.world.zoneById.ZS1;
+  H.placeOnRoad(g, 'A', 120, 1, mode === 'bad' ? 40 : 30);
+  g.world.npcs.length = 0; g.world.flows.forEach((f) => { f.timer = 999; });
+  const gs = () => g.world.signalState('CTL1', 'ns');
+  if (mode === 'bad') {
+    H.runUntil(g, 30, () => H.relToZone(g, z) > 6, H.lanePilot(g, { road: 'A', speed: 40 }));
+  } else {
+    const prof = H.stopProfile(g, z, { gap: 0.8, cruise: 30 });
+    let go = false;
+    H.runUntil(g, 80, () => H.relToZone(g, z) > 6, H.pilotWith(g, { road: 'A' }, () => {
+      const v = prof();
+      if (v === 0 && Math.abs(g.car.speed) < 0.1 && gs() === 'G') go = true;
+      return go ? 25 : v;
+    }));
+  }
+  const bad = g.rules.violations.filter((v) => v.rule === 'traffic-signal' && /red|yellow/.test(v.key));
+  return { ok: mode === 'good' ? g.rules.violations.filter((v) => v.rule === 'traffic-signal').length === 0 : bad.length > 0, detail: JSON.stringify(H.viol(g)) + ' sig=' + gs() };
+};
+await scenario(browser, 'r4 signal: running the yellow/red → violation', 'r04-signals', r4, 'bad');
+await scenario(browser, 'r4 signal: stop on yellow/red, go on green → no violation', 'r04-signals', r4, 'good');
+
+// ---------------------------------------------------------------- R5 crosswalks
+const r5 = (mode) => {
+  const g = window.__jd, H = window.H;
+  const z = g.world.zoneById.CW1;
+  H.placeOnRoad(g, 'B', 40, 1, mode === 'bad' ? 35 : 25);
+  g.world.npcs.length = 0; g.world.flows.forEach((f) => { f.timer = 999; });
+  if (mode === 'bad') {
+    H.runUntil(g, 30, () => H.relToZone(g, z) > 6, H.lanePilot(g, { road: 'B', speed: 35 }));
+  } else {
+    const prof = H.stopProfile(g, z, { gap: 1.0, cruise: 25 });
+    let go = false;
+    H.runUntil(g, 60, () => H.relToZone(g, z) > 6, H.pilotWith(g, { road: 'B' }, () => {
+      const v = prof();
+      const crossing = g.world.peds.some((p) => Math.abs(p.x - z.frame.x) < 6 && Math.abs(p.y - z.frame.y) < 6 && p.state !== 'done');
+      if (v === 0 && Math.abs(g.car.speed) < 0.1 && !crossing && g.world.peds.every((p) => p.crosswalk !== 'CW1' || p.state === 'done')) go = true;
+      return go ? 12 : v;
+    }));
+  }
+  const bad = g.rules.violations.filter((v) => v.rule === 'crosswalk');
+  return { ok: mode === 'good' ? g.rules.violations.length === 0 : bad.length > 0 || H.hasViol(g, 'collision'), detail: JSON.stringify(H.viol(g)) };
+};
+await scenario(browser, 'r5 crosswalk: driving through a crowd of pedestrians → violation', 'r05-crosswalks', r5, 'bad');
+await scenario(browser, 'r5 crosswalk: stop for pedestrians, then go → no violation', 'r05-crosswalks', r5, 'good');
+
+// ---------------------------------------------------------------- R6 level crossing
+const r6 = (mode) => {
+  const g = window.__jd, H = window.H;
+  const z = g.world.zoneById.LC1;
+  H.placeOnRoad(g, 'R', 60, 1, mode === 'bad' ? 30 : 25);
+  g.world.npcs.length = 0;
+  if (mode === 'bad') {
+    H.runUntil(g, 30, () => H.relToZone(g, z) > 8, H.lanePilot(g, { road: 'R', speed: 30 }));
+  } else {
+    const prof = H.stopProfile(g, z, { gap: 0.8, cruise: 25 });
+    let held = 0;
+    H.runUntil(g, 60, () => H.relToZone(g, z) > 8, H.pilotWith(g, { road: 'R' }, () => {
+      const v = prof();
+      if (v === 0 && Math.abs(g.car.speed) < 0.1) held += H.DT;
+      return held > 1.8 ? 10 : v;
+    }));
+  }
+  const bad = g.rules.violations.filter((v) => v.rule === 'level-crossing');
+  return { ok: mode === 'good' ? bad.length === 0 : bad.length > 0, detail: JSON.stringify(H.viol(g)) };
+};
+await scenario(browser, 'r6 railway: crossing without stopping → violation', 'r06-railway', r6, 'bad');
+await scenario(browser, 'r6 railway: stop, look, then cross → no violation', 'r06-railway', r6, 'good');
+await scenario(browser, 'r6 railway: entering while the alarm rings → violation', 'r06-railway', () => {
+  const g = window.__jd, H = window.H;
+  const z = g.world.zoneById.LC2;
+  H.placeOnRoad(g, 'R', 255, 1, 25);
+  g.world.npcs.length = 0;
+  H.runUntil(g, 40, () => H.relToZone(g, z) > 6, H.lanePilot(g, { road: 'R', speed: 25 }));
+  return { ok: H.hasViol(g, 'level-crossing', 'lc-'), detail: JSON.stringify(H.viol(g)) };
+});
+
+// ---------------------------------------------------------------- R7 one way
+await scenario(browser, 'r7 one-way: entering the exit end → violation', 'r07-one-way', () => {
+  const g = window.__jd, H = window.H;
+  const z = g.world.zoneById.NE1;
+  g.world.npcs.length = 0;
+  H.placeOnRoad(g, 'K', 205, 1, 15);
+  // turn right into SK from K (heading south, SK is the cross street at y=140 → s on K = 300)
+  H.runUntil(g, 25, null, H.lanePilot(g, { road: 'K', speed: 18 }));
+  const ok0 = H.hasViol(g, 'one-way');
+  if (!ok0) { H.placeOnRoad(g, 'SK', 330, -1, 12); H.runUntil(g, 8, null, H.lanePilot(g, { road: 'SK', dir: -1, speed: 12 })); }
+  return { ok: H.hasViol(g, 'one-way'), detail: JSON.stringify(H.viol(g)) };
+});
+await scenario(browser, 'r7 one-way: driving the legal direction → no violation', 'r07-one-way', () => {
+  const g = window.__jd, H = window.H;
+  g.world.npcs.length = 0; g.world.flows.forEach((f) => { f.timer = 999; });
+  H.placeOnRoad(g, 'SK', 20, 1, 20);
+  H.runUntil(g, 12, null, H.lanePilot(g, { road: 'SK', speed: 20 }));
+  return { ok: g.rules.violations.length === 0, detail: JSON.stringify(H.viol(g)) };
+});
+
+// ---------------------------------------------------------------- R9 speed
+const r9 = (kmh) => {
+  const g = window.__jd, H = window.H;
+  g.world.npcs.length = 0; g.world.flows.forEach((f) => { f.timer = 999; });
+  H.placeOnRoad(g, 'SP', 350, 1, kmh);          // inside Zone 30 (330–520)
+  H.runUntil(g, 9, null, H.lanePilot(g, { road: 'SP', speed: kmh }));
+  const sp = g.rules.violations.filter((v) => v.rule === 'speed-limit');
+  return { ok: kmh > 30 ? sp.length > 0 : sp.length === 0, detail: JSON.stringify(H.viol(g)) };
+};
+await scenario(browser, 'r9 speed: 50 km/h in Zone 30 → violation', 'r09-speed', r9, 50);
+await scenario(browser, 'r9 speed: 28 km/h in Zone 30 → no violation', 'r09-speed', r9, 28);
+
+// ---------------------------------------------------------------- R10 scramble
+await scenario(browser, 'r10 scramble: running the red into the junction → violation', 'r10-scramble', () => {
+  const g = window.__jd, H = window.H;
+  const z = g.world.zoneById.ZSS;
+  g.world.npcs.length = 0; g.world.flows.forEach((f) => { f.timer = 999; });
+  H.placeOnRoad(g, 'Rs', 300, 1, 35);
+  H.runUntil(g, 20, () => H.relToZone(g, z) > 6, H.lanePilot(g, { road: 'Rs', speed: 35 }));
+  return { ok: H.hasViol(g, 'traffic-signal'), detail: JSON.stringify(H.viol(g)) };
+});
+
 await browser.close();
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} passed`);

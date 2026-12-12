@@ -1,6 +1,14 @@
 {
   "routes": [
     "r01-keep-left.json",
-    "r02-stop-sign.json"
+    "r02-stop-sign.json",
+    "r03-priority.json",
+    "r04-signals.json",
+    "r05-crosswalks.json",
+    "r06-railway.json",
+    "r07-one-way.json",
+    "r08-narrow.json",
+    "r09-speed.json",
+    "r10-scramble.json"
   ]
 }
