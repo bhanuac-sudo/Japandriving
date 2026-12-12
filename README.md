@@ -75,3 +75,15 @@ Every rule has a scenario that must trigger the violation and one compliant run 
 * From **1 Sep 2026** the default limit on roads *without* a centre line is 30 km/h (previously 60); the game follows that. Posted signs always override.
 * Narrow-street priority has no statutory rule; the game follows the official driver's manual (教則) and etiquette, and says so.
 * Distances, signal timings and junction layouts are simplified for play.
+
+
+## Modes, controls and offline use
+
+- **Guided Mode (default)** – the car drives itself; at each decision point you choose *Indicate L/R, Brake/Stop, Go, Horn*.
+  The app checks the action, the 30 m signalling distance (施行令 第21条) and the priority order, animates a correct manoeuvre and
+  explains a wrong one before you retry. Routes with a `guided` block: r01, r02, r06, r11. **Free Drive** (Settings) is the full-physics mode.
+- **Country / city comparison** – Settings → home country and city. `data/compare.json` maps rule-id → `{same, note}` (+ per-city overrides);
+  entries marked `confidence: "check"` are flagged in the UI as worth verifying locally. Add a country by adding a block to that file.
+- **Controls** – WASD or arrows (remappable in Settings). Touch: round joystick bottom-left, accelerate/brake stacked bottom-right.
+- **PWA** – `manifest.json` + `sw.js` precache everything, so the app runs offline once loaded. `.github/workflows/pages.yml` deploys to GitHub Pages
+  (enable *Settings → Pages → Source: GitHub Actions*). Tests: `node tests/e2e.mjs`, `node tests/pwa-offline.cjs`, `node tests/touch-layout.cjs` (server on :8123).

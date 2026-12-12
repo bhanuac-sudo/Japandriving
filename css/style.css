@@ -160,3 +160,14 @@ body.guided .hint { display: none; }
 body.guided #toasts { top: auto; bottom: calc(96px + var(--safe-b, 0px)); width: min(340px, 46vw); }
 body.guided #toasts .toast:not(.good) { display: none; }
 #g-panel.fail .gp-cmp { color: var(--text, #e8eef7); }
+
+/* ---------- two-thumb racing layout: joystick bottom-left, stacked pedals bottom-right ---------- */
+.steerpad { left: calc(14px + var(--safe-l)); right: auto; width: clamp(128px, 34vh, 176px); height: clamp(128px, 34vh, 176px); border-radius: 50%; background: radial-gradient(circle, rgba(30,200,255,.10) 0 38%, rgba(24,30,40,.72) 39%); }
+.steerpad .knob { width: 62px; height: 62px; }
+.pedals { left: auto; right: calc(14px + var(--safe-r)); width: clamp(92px, 24vw, 124px); }
+.tbtns { right: auto; left: calc(14px + var(--safe-l)); bottom: calc(clamp(128px, 34vh, 176px) + 20px + var(--safe-b)); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .steerpad { width: clamp(118px, 40vh, 150px); height: clamp(118px, 40vh, 150px); }
+  .tbtns { right: auto; left: calc(14px + var(--safe-l)); bottom: calc(clamp(118px, 40vh, 150px) + 12px + var(--safe-b)); }
+  .pedals { right: calc(14px + var(--safe-r)); }
+}

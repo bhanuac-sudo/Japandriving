@@ -147,11 +147,14 @@ export class Controls {
     if (pad) {
       const knob = pad.querySelector('.knob');
       const setFrom = (e) => {
+        // Round virtual joystick: only the horizontal deflection steers; the knob follows the thumb in 2-D.
         const r = pad.getBoundingClientRect();
-        const x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2 * 0.8);
-        const s = Math.abs(x) < 0.08 ? 0 : x;           // small deadzone
+        const rad = r.width / 2 * 0.78;
+        let dx = (e.clientX - (r.left + r.width / 2)) / rad, dy = (e.clientY - (r.top + r.height / 2)) / rad;
+        const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+        const s = Math.abs(dx) < 0.08 ? 0 : dx;           // small deadzone
         this.touch.steer = clamp(s, -1, 1);
-        if (knob) knob.style.transform = `translateX(${clamp(x, -1, 1) * r.width * 0.32}px)`;
+        if (knob) knob.style.transform = `translate(${dx * rad}px, ${dy * rad}px)`;
       };
       pad.addEventListener('pointerdown', (e) => {
         e.preventDefault(); this.usingTouch = true; pad.setPointerCapture(e.pointerId);
