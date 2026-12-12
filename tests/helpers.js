@@ -108,3 +108,38 @@ export const verdict = (g, H0, rule, keyPart, mode) => {
 
 
 export { angleDiff, KMH, fwd, clamp, CAR, carFront };
+
+// ------------------------------------------------------------------ Guided Mode driver for tests
+/**
+ * Play a whole guided route with a scripted "player".
+ * policy: 'oracle'  -> signals on time, waits until peekGo() says the move is legal, then presses Go (a perfect player)
+ *         'eager'   -> presses Go as soon as a halting decision is reached (a careless player)
+ *         'nosignal'-> like oracle but never indicates
+ * Returns {done, t, fails:[titles], decisions:n}.
+ */
+export function playGuided(game, { policy = 'oracle', maxT = 400, minWait = 3.2, stopWhen = null } = {}) {
+  const g = game.guided; const fails = []; let t = 0, lastFail = null;
+  while (t < maxT && game.mode === 'play' && g.phase !== 'done') {
+    const ev = [];
+    const d = g.current;
+    if (g.phase === 'fail') {
+      if (g.failure !== lastFail) { fails.push(g.failure.title); lastFail = g.failure; }
+      ev.push('retry');
+    } else if (d) {
+      const car = game.car;
+      if (d.soft && g.prompt().near && policy !== 'nosignal' && (d.kind === 'signal-turn' || d.kind === 'roundabout-exit') && car.blinker !== d.dirV) ev.push(d.dirV === 1 ? 'indRight' : 'indLeft');
+      if (d.kind === 'speed' && g.prompt().near && g.cruise * 3.6 > d.limit) ev.push('stop');
+      if (d.kind === 'turn-yield' && game.car.blinker !== 1 && policy !== 'nosignal') ev.push('indRight');
+      if (!d.soft && g.phase === 'hold') {
+        if (policy === 'eager') { if (g.holdT > 0.05) ev.push('go'); }
+        else if (g.holdT >= (d.kind === 'crossing' ? Math.max(minWait, 3.2) : minWait) && g.peekGo() === null) ev.push('go');
+      } else if (!d.soft && g.phase === 'drive' && policy === 'eager' && d.holdS - g.s < 10) ev.push('go');
+    }
+    game.controls.override = { throttle: 0, brake: 0, steer: 0 };
+    game.step(DT, ev.length ? ev : []);
+    t += DT;
+    if (stopWhen && stopWhen(g, game)) break;
+  }
+  game.controls.override = null;
+  return { done: g.phase === 'done' || game.mode === 'report', t, fails, decisions: g.decisions.length, di: g.di, score: game.rules.score, viol: viol(game) };
+}

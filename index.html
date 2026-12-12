@@ -56,6 +56,22 @@
     </div>
   </div>
 
+  <!-- Guided Mode: decision prompt + high-level action buttons (thumb zones: left cluster / right cluster) -->
+  <div id="guided" hidden>
+    <div id="g-panel" aria-live="polite"></div>
+    <div id="g-bar">
+      <div class="g-left">
+        <button data-act="indLeft" class="gbtn ind" aria-label="Indicate left"><b>◀</b><span>LEFT</span></button>
+        <button data-act="indRight" class="gbtn ind" aria-label="Indicate right"><b>▶</b><span>RIGHT</span></button>
+        <button data-act="horn" class="gbtn horn" aria-label="Horn"><b>📢</b><span>HORN</span></button>
+      </div>
+      <div class="g-right">
+        <button data-act="go" class="gbtn go" aria-label="Go"><b>▲</b><span>GO</span></button>
+        <button data-act="stop" class="gbtn stop" aria-label="Brake or stop"><b>■</b><span>BRAKE / STOP</span></button>
+      </div>
+    </div>
+  </div>
+
   <div id="screen"></div>
 </div>
 <script type="module" src="js/main.js"></script>

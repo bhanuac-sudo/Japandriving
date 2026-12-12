@@ -1,0 +1,616 @@
+{
+ "id": "r11-right-turns",
+ "title": "Right Turns",
+ "titleJa": "\u53f3\u6298",
+ "summary": "In left-hand traffic a right turn crosses oncoming traffic \u2014 wait your turn in the right order.",
+ "briefing": "Because Japan drives on the LEFT, turning right means crossing the oncoming lane. The priority order is: (1) pedestrians on the road you are entering, (2) oncoming vehicles turning left, (3) oncoming vehicles going straight. Only then do you go \u2014 slowly (\u5f90\u884c). Signal 30 m before the junction. At busy signals a dedicated green ARROW lets right-turners go first while oncoming traffic is held on red.",
+ "newRules": [
+  "right-turn"
+ ],
+ "baseRules": [
+  "sidewalk",
+  "collision",
+  "horn"
+ ],
+ "compare": [
+  "right-turn",
+  "turn-signal",
+  "two-step-right",
+  "ped-signal"
+ ],
+ "checklist": [
+  "Indicator on 30 m before the junction (the game checks the exact point).",
+  "Junction 1 (no signal): pedestrians \u2192 left-turning oncoming car \u2192 oncoming straight car \u2192 then go.",
+  "Junction 2 (signal with an arrow): on plain green you must still give way; when the arrow lights and oncoming traffic is red, you may turn \u2014 but pedestrians still win.",
+  "Turn at walking pace and finish in the LEFT lane of the new road."
+ ],
+ "briefSigns": [
+  "signal-ahead"
+ ],
+ "topSpeedKmh": 40,
+ "speedLimit": 40,
+ "seed": 113,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "A",
+   "s": 10,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "A",
+   "p1": [
+    0,
+    480
+   ],
+   "p2": [
+    0,
+    -420
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "Main avenue",
+   "nameJa": "\u5927\u901a\u308a",
+   "sidewalk": 2.4
+  },
+  {
+   "id": "X1",
+   "p1": [
+    0,
+    0
+   ],
+   "p2": [
+    200,
+    0
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "Cross street",
+   "nameJa": "\u4ea4\u5dee\u9053\u8def",
+   "sidewalk": 2.2
+  },
+  {
+   "id": "B",
+   "p1": [
+    130,
+    -200
+   ],
+   "p2": [
+    130,
+    250
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "Station street",
+   "nameJa": "\u99c5\u524d\u901a\u308a",
+   "sidewalk": 2.2
+  }
+ ],
+ "intersections": [
+  {
+   "id": "J1",
+   "cross": [
+    "A",
+    "X1"
+   ],
+   "r": 9
+  },
+  {
+   "id": "J2",
+   "cross": [
+    "B",
+    "X1"
+   ],
+   "r": 9
+  }
+ ],
+ "controllers": [
+  {
+   "id": "CTR",
+   "phases": [
+    {
+     "dur": 12,
+     "g": {
+      "e": "G",
+      "w": "G",
+      "arrow": "R",
+      "ns": "R",
+      "pB": "W"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "e": "G",
+      "w": "G",
+      "arrow": "R",
+      "ns": "R",
+      "pB": "F"
+     }
+    },
+    {
+     "dur": 7,
+     "g": {
+      "e": "G",
+      "w": "R",
+      "arrow": "G",
+      "ns": "R",
+      "pB": "R"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "e": "Y",
+      "w": "R",
+      "arrow": "Y",
+      "ns": "R",
+      "pB": "R"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "e": "R",
+      "w": "R",
+      "arrow": "R",
+      "ns": "R",
+      "pB": "R"
+     }
+    },
+    {
+     "dur": 8,
+     "g": {
+      "e": "R",
+      "w": "R",
+      "arrow": "R",
+      "ns": "G",
+      "pB": "R"
+     }
+    },
+    {
+     "dur": 3,
+     "g": {
+      "e": "R",
+      "w": "R",
+      "arrow": "R",
+      "ns": "Y",
+      "pB": "R"
+     }
+    },
+    {
+     "dur": 2,
+     "g": {
+      "e": "R",
+      "w": "R",
+      "arrow": "R",
+      "ns": "R",
+      "pB": "R"
+     }
+    }
+   ],
+   "offset": 0
+  }
+ ],
+ "zones": [
+  {
+   "id": "ZT1",
+   "rule": "right-of-way",
+   "mode": "turn-right",
+   "road": "A",
+   "dir": 1,
+   "cross": "X1",
+   "gap": 1.5,
+   "intersection": "J1",
+   "reason": "right-turn",
+   "yieldTo": [
+    "onStraight1",
+    "onLeft1"
+   ],
+   "eta": 3.6,
+   "hintDist": 50,
+   "hint": "Right turn: pedestrians, then left-turners, then oncoming straight traffic",
+   "hintJa": "\u53f3\u6298\uff1a\u6b69\u884c\u8005\u2192\u5de6\u6298\u8eca\u2192\u76f4\u9032\u8eca\u306e\u9806\u306b\u8b72\u308b"
+  },
+  {
+   "id": "CWX1",
+   "rule": "crosswalk",
+   "road": "X1",
+   "dir": 1,
+   "s": 5.5,
+   "draw": {
+    "diamond": false
+   },
+   "signDist": 8
+  },
+  {
+   "id": "ZS2",
+   "rule": "signal",
+   "road": "X1",
+   "dir": 1,
+   "cross": "B",
+   "gap": 4.9,
+   "intersection": "J2",
+   "controller": "CTR",
+   "group": "e",
+   "hintDist": 55,
+   "hint": "Signal with a right-turn arrow: wait for the arrow, or turn only when oncoming traffic is clear",
+   "hintJa": "\u53f3\u6298\u77e2\u5370\u3092\u5f85\u3064\uff0f\u76f4\u9032\u8eca\u3092\u512a\u5148"
+  },
+  {
+   "id": "CWB",
+   "rule": "crosswalk",
+   "road": "B",
+   "dir": 1,
+   "s": 205.5,
+   "controller": "CTR",
+   "pedGroup": "pB",
+   "draw": {
+    "stopLine": false,
+    "diamond": false
+   }
+  },
+  {
+   "id": "DSW",
+   "rule": "decor-signal",
+   "road": "X1",
+   "dir": -1,
+   "cross": "B",
+   "gap": 4.9,
+   "controller": "CTR",
+   "group": "w"
+  },
+  {
+   "id": "DSN",
+   "rule": "decor-signal",
+   "road": "B",
+   "dir": 1,
+   "cross": "X1",
+   "gap": 4.9,
+   "controller": "CTR",
+   "group": "ns"
+  },
+  {
+   "id": "DSS",
+   "rule": "decor-signal",
+   "road": "B",
+   "dir": -1,
+   "cross": "X1",
+   "gap": 4.9,
+   "controller": "CTR",
+   "group": "ns"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "onStraight1",
+   "group": "onStraight1",
+   "speed": 9,
+   "flow": {
+    "every": [
+     9,
+     14
+    ],
+    "start": 3,
+    "active": {
+     "pos": [
+      0,
+      0
+     ],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "A",
+     "s": 730,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "A",
+     "s": 150,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "onLeft1",
+   "group": "onLeft1",
+   "speed": 7,
+   "flow": {
+    "every": [
+     15,
+     22
+    ],
+    "start": 9,
+    "active": {
+     "pos": [
+      0,
+      0
+     ],
+     "r": 170
+    }
+   },
+   "path": [
+    [
+     2,
+     -75
+    ],
+    [
+     2,
+     -14
+    ],
+    [
+     2,
+     -2
+    ],
+    [
+     14,
+     -2
+    ],
+    [
+     100,
+     -2
+    ],
+    [
+     190,
+     -2
+    ]
+   ]
+  },
+  {
+   "id": "w2s",
+   "group": "w2s",
+   "speed": 9,
+   "flow": {
+    "every": [
+     8,
+     12
+    ],
+    "start": 2,
+    "active": {
+     "pos": [
+      130,
+      0
+     ],
+     "r": 200
+    }
+   },
+   "path": [
+    {
+     "road": "X1",
+     "s": 195,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "X1",
+     "s": 60,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ],
+   "stopAt": [
+    {
+     "at": {
+      "road": "X1",
+      "s": 137,
+      "dir": -1,
+      "lat": "lane"
+     },
+     "controller": "CTR",
+     "group": "w"
+    }
+   ]
+  },
+  {
+   "id": "w2l",
+   "group": "w2l",
+   "speed": 7,
+   "flow": {
+    "every": [
+     13,
+     19
+    ],
+    "start": 7,
+    "active": {
+     "pos": [
+      130,
+      0
+     ],
+     "r": 200
+    }
+   },
+   "path": [
+    [
+     190,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     132,
+     2
+    ],
+    [
+     132,
+     14
+    ],
+    [
+     132,
+     40
+    ],
+    [
+     132,
+     120
+    ]
+   ],
+   "stopAt": [
+    {
+     "at": [
+      143,
+      2
+     ],
+     "controller": "CTR",
+     "group": "w"
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "id": "p1a",
+   "crosswalk": "CWX1",
+   "from": "left",
+   "mode": "bold",
+   "trigger": {
+    "dist": 60
+   },
+   "delay": 0.5
+  },
+  {
+   "id": "p1b",
+   "crosswalk": "CWX1",
+   "from": "right",
+   "trigger": {
+    "dist": 60
+   },
+   "delay": 2.6,
+   "along": 0.8
+  },
+  {
+   "id": "p2a",
+   "crosswalk": "CWB",
+   "from": "left",
+   "trigger": {
+    "dist": 70
+   },
+   "delay": 0.5
+  },
+  {
+   "id": "p2b",
+   "crosswalk": "CWB",
+   "from": "right",
+   "trigger": {
+    "dist": 70
+   },
+   "delay": 1.4,
+   "along": 0.8,
+   "kind": "child"
+  },
+  {
+   "path": [
+    {
+     "road": "A",
+     "s": 120,
+     "dir": 1,
+     "lat": 6
+    },
+    {
+     "road": "A",
+     "s": 160,
+     "dir": 1,
+     "lat": 6
+    }
+   ],
+   "speed": 1
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "A",
+    "s": 300,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Junction 1 ahead \u2014 you will turn RIGHT",
+   "hintJa": "\u6700\u521d\u306e\u4ea4\u5dee\u70b9\u3092\u53f3\u6298"
+  },
+  {
+   "pos": {
+    "road": "X1",
+    "s": 90,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Next: turn RIGHT again at the signal",
+   "hintJa": "\u4fe1\u53f7\u306e\u3042\u308b\u4ea4\u5dee\u70b9\u3092\u53f3\u6298"
+  },
+  {
+   "pos": {
+    "road": "B",
+    "s": 390,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Goal ahead \u2014 keep left",
+   "hintJa": "\u30b4\u30fc\u30eb\u3078"
+  }
+ ],
+ "guided": {
+  "cruise": 30,
+  "path": [
+   {
+    "road": "A",
+    "s": 10,
+    "dir": 1,
+    "lat": "lane"
+   },
+   [
+    -2,
+    -2
+   ],
+   [
+    132,
+    -2
+   ],
+   {
+    "road": "B",
+    "s": 395,
+    "dir": 1,
+    "lat": "lane"
+   }
+  ],
+  "decisions": [
+   {
+    "zone": "ZT1",
+    "yieldPeds": [
+     "CWX1"
+    ],
+    "yieldLeft": [
+     "onLeft1"
+    ],
+    "yieldStraight": [
+     "onStraight1"
+    ],
+    "cmp": "right-turn"
+   },
+   {
+    "zone": "ZS2",
+    "turn": "right",
+    "yieldPeds": [
+     "CWB"
+    ],
+    "yieldLeft": [
+     "w2l"
+    ],
+    "yieldStraight": [
+     "w2s"
+    ],
+    "arrowGroup": "arrow",
+    "cmp": "right-turn"
+   }
+  ]
+ }
+}

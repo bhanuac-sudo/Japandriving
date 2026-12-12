@@ -26,7 +26,7 @@ async function scenario(browser, name, routeId, fn, arg) {
   await page.waitForFunction(() => window.__jd && window.__jd.cur.routes.length > 0);
   await page.evaluate(async (id) => {
     const g = window.__jd;
-    g.cur.progress.settings.unlockAll = true;
+    g.cur.progress.settings.unlockAll = true; g.cur.progress.settings.driveMode = 'free';
     g.startRoute(g.cur.routes.findIndex((r) => r.id === id));
     window.H = await import('/tests/helpers.js');
   }, routeId);
@@ -241,6 +241,32 @@ await scenario(browser, 'r10 scramble: running the red into the junction → vio
   H.runUntil(g, 20, () => H.relToZone(g, z) > 6, H.lanePilot(g, { road: 'Rs', speed: 35 }));
   return { ok: H.hasViol(g, 'traffic-signal'), detail: JSON.stringify(H.viol(g)) };
 });
+
+// ---------------------------------------------------------------- Guided mode
+async function guidedScenario(name, routeId, policy, expect) {
+  if (filter && !name.includes(filter)) return;
+  const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(BASE + 'index.html');
+  await page.waitForFunction(() => window.__jd && window.__jd.cur.routes.length > 0);
+  const r = await page.evaluate(async ({ id, policy }) => {
+    const g = window.__jd; g.cur.progress.settings.unlockAll = true; g.cur.progress.settings.driveMode = 'guided';
+    g.startRoute(g.cur.routes.findIndex((x) => x.id === id));
+    const H = await import('/tests/helpers.js');
+    return H.playGuided(g, { policy, maxT: policy === 'oracle' ? 500 : 120 });
+  }, { id: routeId, policy });
+  let ok = expect(r), detail = JSON.stringify({ done: r.done, fails: r.fails.slice(0, 2), score: r.score, viol: r.viol });
+  if (errors.length) { ok = false; detail += ' | console errors: ' + errors.slice(0, 2).join('; '); }
+  results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  — ${detail}`);
+  await page.close();
+}
+for (const id of ['r01-keep-left', 'r02-stop-sign', 'r06-railway', 'r11-right-turns'])
+  await guidedScenario(`guided ${id}: correct decisions complete the route cleanly`, id, 'oracle', (r) => r.done && r.fails.length === 0 && r.score >= 90);
+await guidedScenario('guided r11: pressing Go too early is rejected (pedestrian priority)', 'r11-right-turns', 'eager', (r) => r.fails.length > 0);
+await guidedScenario('guided r06: not waiting at the crossing is rejected', 'r06-railway', 'eager', (r) => r.fails.length > 0);
+await guidedScenario('guided r01: no indicator 30 m before the turn is rejected', 'r01-keep-left', 'nosignal', (r) => r.fails.length > 0);
 
 await browser.close();
 const failed = results.filter((r) => !r.ok);

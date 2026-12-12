@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "about": "Rule-by-rule comparison between Japan and a learner's home country. To add a country: add an entry under `countries`, then add a block with the same country code to each rule under `rules` (only the rules that matter need an entry). To add a city/state override, put it under that rule's `cities`. `confidence: check` means the point is true as far as the research went but a local authority should confirm it.",
+  "countries": {
+    "AU": {
+      "name": "Australia",
+      "cities": {
+        "SYD": { "name": "Sydney", "region": "NSW" },
+        "MEL": { "name": "Melbourne", "region": "VIC" },
+        "BNE": { "name": "Brisbane", "region": "QLD" },
+        "PER": { "name": "Perth", "region": "WA" },
+        "ADL": { "name": "Adelaide", "region": "SA" },
+        "CBR": { "name": "Canberra", "region": "ACT" },
+        "HBA": { "name": "Hobart", "region": "TAS" },
+        "DRW": { "name": "Darwin", "region": "NT" }
+      }
+    }
+  },
+  "rules": {
+    "keep-left": { "AU": { "same": true, "confidence": "verified", "note": "Both countries drive on the left and the car's driver sits on the right, so your instincts transfer directly." } },
+    "traffic-signal": { "AU": { "same": true, "confidence": "check", "note": "Red, yellow and green mean the same, and a left turn on red is not allowed without a sign in either country. One pedestrian-signal trap: see the pedestrian-signal item." } },
+    "ped-signal": { "AU": { "same": false, "confidence": "check", "note": "In Japan a FLASHING GREEN walking man means do not start crossing. In Australia the warning is a flashing RED man.", "pitfall": "Do not read a flashing green man as 'it is safe to go' — it means the phase is ending." } },
+    "stop-sign": { "AU": { "same": true, "confidence": "verified", "note": "A stop sign means a complete stop at the line in both countries. Only the sign looks different: Japan's 止まれ is a red inverted triangle, Australia's is a red octagon." } },
+    "stop-two-stage": { "AU": { "same": false, "confidence": "check", "note": "The law (Art. 43) only requires a full stop just before the stop line. Japanese instructors also teach a habit: stop at the line, then, if you cannot see, creep forward to where you can and stop AGAIN before pulling out.", "pitfall": "Rolling from the line straight out, which is common at Australian give-way signs, is seen as sloppy here. (This is a taught habit rather than a statutory second stop, and sources do not agree on a 'third' stop.)" } },
+    "right-of-way": { "AU": { "same": true, "confidence": "check", "note": "Give-way / priority exists in both. Japan's unmarked-junction order is priority road, then clearly wider road, then the vehicle from your LEFT; check your state's give-way rules for the exact wording." } },
+    "right-turn": { "AU": { "same": true, "confidence": "check", "note": "As in Australia, a right-turning driver gives way to oncoming traffic going straight or turning left, and to pedestrians on the road being entered. Japan adds a dedicated right-arrow phase at busy signals." } },
+    "turn-signal": { "AU": { "same": true, "confidence": "check", "note": "Both require signalling in good time before a turn. Japan puts numbers on it: 30 m before a junction turn and 3 seconds before a lane change. Check your state's own figure." } },
+    "crosswalk": { "AU": { "same": false, "confidence": "check", "note": "Both countries make drivers give way at zebra crossings. In Japan the duty covers anyone about to cross as well as anyone already on the stripes, and it is actively enforced.", "pitfall": "Do not wait for the pedestrian to step off the kerb — if they are waiting, stop." } },
+    "level-crossing": { "AU": { "same": false, "confidence": "verified", "note": "BIGGEST TRAP. Japan: you must stop completely at EVERY level crossing, even with the barrier up and no train in sight, then look and listen. Australia: you only stop when lights are flashing, bells are ringing, gates are closed, or a STOP sign says so; at other crossings you slow and give way.", "pitfall": "Driving through an open Japanese crossing without stopping is a violation (2 points, ¥9,000). Make the stop automatic." } },
+    "one-way": { "AU": { "same": true, "confidence": "check", "note": "One-way and no-entry signs work the same way (a red disc with a white bar means no entry in both). Japan's one-way sign is a blue rectangle with a white arrow." } },
+    "speed-limit": { "AU": { "same": false, "confidence": "check", "note": "Both use km/h. The defaults and zones differ: Japan's school zones and Zone 30 areas are 30 km/h, and from 1 Sep 2026 roads with no centre line default to 30 km/h; Australian school zones are usually 40 km/h at set times and built-up areas default to 50.", "pitfall": "Do not carry Australian speed habits into narrow Japanese residential streets: 30 is the norm." } },
+    "roundabout": { "AU": { "same": false, "confidence": "check", "note": "Same: traffic circulates CLOCKWISE and you give way to vehicles already in the circle (they come from your right). Different: in Japan you do NOT signal on entry; you signal LEFT only when leaving, from just after the exit before yours. Australian rules also ask for a right signal when turning right and a signal when exiting.", "pitfall": "Do not signal right on entry out of habit. Also expect pedestrian crossings right at the entries." } },
+    "scramble": { "AU": { "same": false, "confidence": "check", "note": "A scramble crossing (all vehicles stop, pedestrians cross in every direction including diagonally) is everyday at big Japanese junctions. Australia has only a few — mostly city-centre sites — so you will probably not have seen the rule in practice.", "pitfall": "Stay behind the line for the whole scramble phase; do not creep onto the crossing.",
+      "cities": {
+        "SYD": { "note": "Sydney has a small number (for example around George and Druitt Streets near Town Hall), so the idea may be familiar, but Japanese scrambles are far more common and busier." },
+        "MEL": { "note": "Melbourne has a few city-centre scramble crossings, but Japanese scrambles are far more common and busier." },
+        "ADL": { "note": "Adelaide has scramble crossings (for example at Norwood Parade and George Street), so the idea is familiar — Japan simply has many more." },
+        "HBA": { "note": "Hobart has been making scramble crossings permanent in the CBD, so the idea is familiar — Japan simply has many more." }
+      } } },
+    "centre-line": { "AU": { "same": false, "confidence": "check", "note": "Both forbid crossing a continuous line to overtake. The colour code differs: Japan uses a solid YELLOW (orange) centre line for 'no crossing to overtake' and white for ordinary lines; Australian centre lines are white.", "pitfall": "Treat a yellow solid line as a wall, including on approach to junctions. Crossing it to overtake is actively enforced." } },
+    "two-step-right": { "AU": { "same": false, "confidence": "check", "note": "At signed junctions in Japan, mopeds and light vehicles (including bicycles) make a two-stage right turn. Cars turn right normally. The nearest Australian idea is Melbourne's hook turn, which applies to cars at signed CBD junctions.", "pitfall": "If you ride a moped or bicycle in Japan, look for the two-stage turn sign.",
+      "cities": { "MEL": { "note": "Melbourne's hook turn (right turn from the left lane at signed CBD junctions) is the closest thing, but it is for cars; Japan's two-stage right turn is for mopeds and light vehicles." } } } },
+    "alcohol": { "AU": { "same": false, "confidence": "check", "note": "Japan's limit is 0.15 mg/L of breath (about 0.03% BAC) — lower than the 0.05% most Australian drivers are allowed, and in practice any drink is a risk. Passengers and anyone who supplies the alcohol can also be punished.", "pitfall": "Plan not to drink at all if you are driving." } },
+    "phone": { "AU": { "same": false, "confidence": "check", "note": "Hand-held phone use while driving is banned in both countries; Japan strengthened its penalties in recent years, so treat the phone as completely off-limits.", "pitfall": "Do not even glance at a map in your hand." } },
+    "horn": { "AU": { "same": true, "confidence": "check", "note": "In both countries the horn is for warning, not for hurrying people. Japan also has 警笛鳴らせ signs that require a honk at blind bends." } }
+  }
+}

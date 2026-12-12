@@ -28,6 +28,8 @@ export const RULE_INFO = {
     lesson: 'At junctions without signals or signs: the priority road wins, then the clearly wider road, then the vehicle from the left. Turning right gives way to oncoming straight/left-turning traffic. Slow right down (徐行) if you cannot see.' },
   'turn-signal':    { name: 'Signal before turning', ja: '合図', article: '道路交通法 第53条・同施行令 第21条', order: 6,
     lesson: 'Signal 30 m before the point where you turn left or right at a junction (3 seconds before a lane change), and keep signalling until the turn is finished. Turn at walking pace (徐行).' },
+  'right-turn':     { name: 'Turning right across traffic', ja: '右折', article: '道路交通法 第37条・第38条・第34条', order: 6.5, points: 2, fine: '¥7,000',
+    lesson: 'Japan drives on the left, so a right turn crosses the oncoming lane. Give way in this order: pedestrians on the road you enter, oncoming vehicles turning left, then oncoming vehicles going straight. Signal 30 m before the junction and turn slowly. At busy signals a green arrow lets right-turners go while oncoming traffic is held.' },
   'traffic-signal': { name: 'Obey traffic signals', ja: '信号機', article: '道路交通法 第7条・同施行令 第2条', order: 7, points: 2, fine: '¥9,000',
     lesson: 'Red: stop at the stop line. Yellow: stop at the line unless you are so close you cannot stop safely. There is no turning on red in Japan unless an arrow allows it.' },
   'crosswalk':      { name: 'Pedestrians first at crossings', ja: '横断歩道の歩行者優先', article: '道路交通法 第38条', order: 8, points: 2, fine: '¥9,000',
@@ -655,7 +657,7 @@ export class RulesEngine {
       }
     }
     // stopped before the line for a pedestrian (for praise)
-    if (peds.some(aboutTo) && Math.abs(P.speed) < 0.3 && relLine < 0.5 && relLine > -9) st.stopped = true;
+    if (peds.some(aboutTo) && Math.abs(P.speed) < 0.3 && relLine < 0.5 && relLine > -9 && this._rel(z, P).aligned) st.stopped = true;
     // stopped ON the crossing
     if (overlap && Math.abs(P.speed) < 0.2) {
       st.onT = (st.onT || 0) + P.dt;
@@ -671,7 +673,7 @@ export class RulesEngine {
       }
     } else st.onT = 0;
     // approaching too fast to stop
-    if (!overlap && relLine < -2 && relLine > -22 && P.speed > 5) {
+    if (!overlap && relLine < -2 && relLine > -22 && P.speed > 5 && this._rel(z, P).aligned && Math.abs(this._rel(z, P).lat) < z.frame.road.half + 2) {
       const need = P.speed * 0.4 + (P.speed * P.speed) / (2 * 5.5);
       if (peds.some(aboutTo) && need > -relLine - 1.0 && !st.fastFlagged) {
         st.fastFlagged = true;

@@ -1,57 +1,473 @@
 {
-  "id": "r02-stop-sign",
-  "title": "Stop Means Stop",
-  "titleJa": "一時停止",
-  "summary": "Red inverted-triangle 止まれ signs: full stop at the line, look, then go when it is safe.",
-  "briefing": "A narrow street meets three busy roads. At each junction you face a 止まれ sign and a white stop line. Bring the car to a COMPLETE stop with the bumper behind the line, look both ways, and pull out only into a safe gap. Rolling through slowly is the most-enforced violation in Japan.",
-  "newRules": ["stop-sign"],
-  "baseRules": ["sidewalk", "collision", "horn"],
-  "checklist": [
-    "Brake early so you stop with the front of the car just behind the white line.",
-    "Stay stopped about a second or more while you look right, left and right again.",
-    "Even with no cars in sight you must stop — the sign applies to everyone.",
-    "After stopping you still have to give way to traffic on the road you are joining."
+ "id": "r02-stop-sign",
+ "title": "Stop Means Stop",
+ "titleJa": "一時停止",
+ "summary": "Red inverted-triangle 止まれ signs: full stop at the line, look, then go when it is safe.",
+ "briefing": "A narrow street meets three busy roads. At each junction you face a 止まれ sign and a white stop line. Bring the car to a COMPLETE stop with the bumper behind the line, look both ways, and pull out only into a safe gap. Rolling through slowly is the most-enforced violation in Japan.",
+ "newRules": [
+  "stop-sign"
+ ],
+ "baseRules": [
+  "sidewalk",
+  "collision",
+  "horn"
+ ],
+ "checklist": [
+  "Brake early so you stop with the front of the car just behind the white line.",
+  "Stay stopped about a second or more while you look right, left and right again.",
+  "Even with no cars in sight you must stop — the sign applies to everyone.",
+  "After stopping you still have to give way to traffic on the road you are joining."
+ ],
+ "briefSigns": [
+  "stop",
+  "priority-road"
+ ],
+ "topSpeedKmh": 40,
+ "speedLimit": 40,
+ "seed": 23,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "V",
+   "s": 10,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "V",
+   "p1": [
+    0,
+    430
+   ],
+   "p2": [
+    0,
+    -60
+   ],
+   "width": 5.6,
+   "center": "none",
+   "name": "Sakura-dori",
+   "nameJa": "さくら通り",
+   "sidewalk": 1.6
+  },
+  {
+   "id": "H1",
+   "p1": [
+    -190,
+    320
+   ],
+   "p2": [
+    190,
+    320
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "Main road",
+   "nameJa": "大通り",
+   "sidewalk": 2
+  },
+  {
+   "id": "H2",
+   "p1": [
+    -190,
+    190
+   ],
+   "p2": [
+    190,
+    190
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "Main road",
+   "nameJa": "大通り",
+   "sidewalk": 2
+  },
+  {
+   "id": "H3",
+   "p1": [
+    -190,
+    60
+   ],
+   "p2": [
+    190,
+    60
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "Main road",
+   "nameJa": "大通り",
+   "sidewalk": 2
+  }
+ ],
+ "intersections": [
+  {
+   "id": "I1",
+   "cross": [
+    "V",
+    "H1"
+   ],
+   "r": 7.6
+  },
+  {
+   "id": "I2",
+   "cross": [
+    "V",
+    "H2"
+   ],
+   "r": 7.6
+  },
+  {
+   "id": "I3",
+   "cross": [
+    "V",
+    "H3"
+   ],
+   "r": 7.6
+  }
+ ],
+ "zones": [
+  {
+   "id": "Z1",
+   "rule": "stop-sign",
+   "road": "V",
+   "dir": 1,
+   "cross": "H1",
+   "gap": 1.8,
+   "intersection": "I1",
+   "yield": [
+    "h1e",
+    "h1w"
+   ],
+   "hint": "止まれ ahead — stop BEFORE the white line",
+   "hintJa": "一時停止：停止線の手前で完全に停止"
+  },
+  {
+   "id": "Z2",
+   "rule": "stop-sign",
+   "road": "V",
+   "dir": 1,
+   "cross": "H2",
+   "gap": 1.8,
+   "intersection": "I2",
+   "yield": [
+    "h2e",
+    "h2w"
+   ],
+   "hint": "Another stop sign — full stop, look, then go",
+   "hintJa": "もう一度、完全に停止して左右確認"
+  },
+  {
+   "id": "Z3",
+   "rule": "stop-sign",
+   "road": "V",
+   "dir": 1,
+   "cross": "H3",
+   "gap": 1.8,
+   "intersection": "I3",
+   "yield": [
+    "h3e",
+    "h3w"
+   ],
+   "hint": "Stop, check, then turn LEFT onto the main road",
+   "hintJa": "停止して確認 → 左折"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "h1e",
+   "speed": 9,
+   "flow": {
+    "every": [
+     9,
+     15
+    ],
+    "active": {
+     "pos": [
+      0,
+      320
+     ],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "H1",
+     "s": 0,
+     "dir": 1,
+     "lat": "lane"
+    },
+    {
+     "road": "H1",
+     "s": 380,
+     "dir": 1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "h1w",
+   "speed": 9,
+   "flow": {
+    "every": [
+     9,
+     15
+    ],
+    "start": 4,
+    "active": {
+     "pos": [
+      0,
+      320
+     ],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "H1",
+     "s": 380,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "H1",
+     "s": 0,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "h2e",
+   "speed": 9,
+   "flow": {
+    "every": [
+     9,
+     15
+    ],
+    "start": 2,
+    "active": {
+     "pos": [
+      0,
+      190
+     ],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "H2",
+     "s": 0,
+     "dir": 1,
+     "lat": "lane"
+    },
+    {
+     "road": "H2",
+     "s": 380,
+     "dir": 1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "h2w",
+   "speed": 9,
+   "flow": {
+    "every": [
+     9,
+     15
+    ],
+    "start": 6,
+    "active": {
+     "pos": [
+      0,
+      190
+     ],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "H2",
+     "s": 380,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "H2",
+     "s": 0,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "h3e",
+   "speed": 9,
+   "flow": {
+    "every": [
+     9,
+     15
+    ],
+    "start": 3,
+    "active": {
+     "pos": [
+      0,
+      60
+     ],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "H3",
+     "s": 0,
+     "dir": 1,
+     "lat": "lane"
+    },
+    {
+     "road": "H3",
+     "s": 380,
+     "dir": 1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "h3w",
+   "speed": 9,
+   "flow": {
+    "every": [
+     9,
+     15
+    ],
+    "start": 7,
+    "active": {
+     "pos": [
+      0,
+      60
+     ],
+     "r": 170
+    }
+   },
+   "path": [
+    {
+     "road": "H3",
+     "s": 380,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "H3",
+     "s": 0,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "path": [
+    {
+     "road": "V",
+     "s": 80,
+     "dir": 1,
+     "lat": 3.9
+    },
+    {
+     "road": "V",
+     "s": 40,
+     "dir": 1,
+     "lat": 3.9
+    }
+   ],
+   "speed": 1.1
+  },
+  {
+   "path": [
+    {
+     "road": "V",
+     "s": 170,
+     "dir": 1,
+     "lat": -3.9
+    },
+    {
+     "road": "V",
+     "s": 215,
+     "dir": 1,
+     "lat": -3.9
+    }
+   ],
+   "speed": 1
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "V",
+    "s": 150,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 8,
+   "hint": "Drive up to the first 止まれ sign",
+   "hintJa": "最初の一時停止へ"
+  },
+  {
+   "pos": {
+    "road": "V",
+    "s": 280,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 8,
+   "hint": "Next junction ahead",
+   "hintJa": "次の交差点"
+  },
+  {
+   "pos": {
+    "road": "H3",
+    "s": 150,
+    "dir": -1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Turn left and drive to the goal",
+   "hintJa": "左折してゴールへ"
+  }
+ ],
+ "guided": {
+  "cruise": 30,
+  "path": [
+   {
+    "road": "V",
+    "s": 10,
+    "dir": 1,
+    "lat": "lane"
+   },
+   [
+    -1.4,
+    62
+   ],
+   {
+    "road": "H3",
+    "s": 150,
+    "dir": -1,
+    "lat": "lane"
+   }
   ],
-  "briefSigns": ["stop", "priority-road"],
-  "topSpeedKmh": 40,
-  "speedLimit": 40,
-  "seed": 23,
-  "coach": true,
-  "start": { "pos": { "road": "V", "s": 10, "dir": 1, "lat": "lane" } },
-  "roads": [
-    { "id": "V",  "p1": [0, 430],    "p2": [0, -60],   "width": 5.6, "center": "none",  "name": "Sakura-dori", "nameJa": "さくら通り", "sidewalk": 1.6 },
-    { "id": "H1", "p1": [-190, 320], "p2": [190, 320], "width": 8,   "center": "white", "name": "Main road",  "nameJa": "大通り", "sidewalk": 2 },
-    { "id": "H2", "p1": [-190, 190], "p2": [190, 190], "width": 8,   "center": "white", "name": "Main road",  "nameJa": "大通り", "sidewalk": 2 },
-    { "id": "H3", "p1": [-190, 60],  "p2": [190, 60],  "width": 8,   "center": "white", "name": "Main road",  "nameJa": "大通り", "sidewalk": 2 }
-  ],
-  "intersections": [
-    { "id": "I1", "cross": ["V", "H1"], "r": 7.6 },
-    { "id": "I2", "cross": ["V", "H2"], "r": 7.6 },
-    { "id": "I3", "cross": ["V", "H3"], "r": 7.6 }
-  ],
-  "zones": [
-    { "id": "Z1", "rule": "stop-sign", "road": "V", "dir": 1, "cross": "H1", "gap": 1.8, "intersection": "I1", "yield": ["h1e", "h1w"],
-      "hint": "止まれ ahead — stop BEFORE the white line", "hintJa": "一時停止：停止線の手前で完全に停止" },
-    { "id": "Z2", "rule": "stop-sign", "road": "V", "dir": 1, "cross": "H2", "gap": 1.8, "intersection": "I2", "yield": ["h2e", "h2w"],
-      "hint": "Another stop sign — full stop, look, then go", "hintJa": "もう一度、完全に停止して左右確認" },
-    { "id": "Z3", "rule": "stop-sign", "road": "V", "dir": 1, "cross": "H3", "gap": 1.8, "intersection": "I3", "yield": ["h3e", "h3w"],
-      "hint": "Stop, check, then turn LEFT onto the main road", "hintJa": "停止して確認 → 左折" }
-  ],
-  "npcs": [
-    { "id": "h1e", "speed": 9, "flow": { "every": [9, 15], "active": { "pos": [0, 320], "r": 170 } }, "path": [ { "road": "H1", "s": 0, "dir": 1, "lat": "lane" }, { "road": "H1", "s": 380, "dir": 1, "lat": "lane" } ] },
-    { "id": "h1w", "speed": 9, "flow": { "every": [9, 15], "start": 4, "active": { "pos": [0, 320], "r": 170 } }, "path": [ { "road": "H1", "s": 380, "dir": -1, "lat": "lane" }, { "road": "H1", "s": 0, "dir": -1, "lat": "lane" } ] },
-    { "id": "h2e", "speed": 9, "flow": { "every": [9, 15], "start": 2, "active": { "pos": [0, 190], "r": 170 } }, "path": [ { "road": "H2", "s": 0, "dir": 1, "lat": "lane" }, { "road": "H2", "s": 380, "dir": 1, "lat": "lane" } ] },
-    { "id": "h2w", "speed": 9, "flow": { "every": [9, 15], "start": 6, "active": { "pos": [0, 190], "r": 170 } }, "path": [ { "road": "H2", "s": 380, "dir": -1, "lat": "lane" }, { "road": "H2", "s": 0, "dir": -1, "lat": "lane" } ] },
-    { "id": "h3e", "speed": 9, "flow": { "every": [9, 15], "start": 3, "active": { "pos": [0, 60], "r": 170 } }, "path": [ { "road": "H3", "s": 0, "dir": 1, "lat": "lane" }, { "road": "H3", "s": 380, "dir": 1, "lat": "lane" } ] },
-    { "id": "h3w", "speed": 9, "flow": { "every": [9, 15], "start": 7, "active": { "pos": [0, 60], "r": 170 } }, "path": [ { "road": "H3", "s": 380, "dir": -1, "lat": "lane" }, { "road": "H3", "s": 0, "dir": -1, "lat": "lane" } ] }
-  ],
-  "peds": [
-    { "path": [ { "road": "V", "s": 80, "dir": 1, "lat": 3.9 }, { "road": "V", "s": 40, "dir": 1, "lat": 3.9 } ], "speed": 1.1 },
-    { "path": [ { "road": "V", "s": 170, "dir": 1, "lat": -3.9 }, { "road": "V", "s": 215, "dir": 1, "lat": -3.9 } ], "speed": 1.0 }
-  ],
-  "waypoints": [
-    { "pos": { "road": "V", "s": 150, "dir": 1, "lat": "lane" }, "r": 8, "hint": "Drive up to the first 止まれ sign", "hintJa": "最初の一時停止へ" },
-    { "pos": { "road": "V", "s": 280, "dir": 1, "lat": "lane" }, "r": 8, "hint": "Next junction ahead", "hintJa": "次の交差点" },
-    { "pos": { "road": "H3", "s": 150, "dir": -1, "lat": "lane" }, "r": 10, "hint": "Turn left and drive to the goal", "hintJa": "左折してゴールへ" }
+  "decisions": [
+   {
+    "zone": "Z1"
+   },
+   {
+    "zone": "Z2"
+   },
+   {
+    "zone": "Z3",
+    "turn": "left"
+   }
   ]
+ }
 }

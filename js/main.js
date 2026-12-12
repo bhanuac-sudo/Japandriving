@@ -9,6 +9,9 @@ import { Curriculum } from './curriculum.js';
 import { UI } from './ui.js';
 import { Sound } from './audio.js';
 import { buildQuizRoute, QuizRun } from './quiz.js';
+import { Guided } from './guided.js';
+import { GuidedUI } from './guided-ui.js';
+import { Compare } from './compare.js';
 import { KMH, clamp, fwd, leftOf, angleDiff } from './util.js';
 
 const STEP = 1 / 120;
@@ -26,10 +29,16 @@ class Game {
     this.acc = 0;
     this.last = 0;
     this.blinkPhase = false;
+    this.guided = null;          // Guided Mode driver (null in Free Drive / quiz)
+    this.compare = new Compare();
+    this.ui.compare = this.compare;
+    this.gui = new GuidedUI(this);
   }
 
   async init() {
     this.ui.showLoading('Loading routes…');
+    await this.compare.load();
+    this.compare.setHome(this.cur.progress.settings.home);
     try { await this.cur.load(); } catch (e) { this.ui.showError('Could not load routes: ' + e.message); throw e; }
     this.controls.bindTouch(document.getElementById('touch'));
     this._applyTouchSetting();
@@ -48,7 +57,7 @@ class Game {
 
   showMenu() {
     this.mode = 'menu'; this.run = null;
-    this.ui.showHud(false); this.ui.clearToasts(); this._showTouch(false);
+    this.ui.showHud(false); this.ui.clearToasts(); this._showTouch(false); this.guided = null; this.gui.show(false);
     this.ui.showMenu(this.cur, {
       onRoute: (i) => this.briefing(i),
       onQuiz: () => this.ui.showQuizIntro({ onBack: () => this.showMenu(), onStart: () => this.startQuiz() }),
@@ -59,14 +68,15 @@ class Game {
   }
   showSettings() {
     this.ui.showSettings(this.cur, {
+      compare: this.compare, controls: this.controls,
       onBack: () => this.showMenu(),
-      onSetting: (k, v) => { this.cur.setSetting(k, v); if (k === 'sound') { this.sound.setEnabled(v); document.getElementById('btn-mute').textContent = v ? '🔊' : '🔇'; } if (k === 'touchControls') this._applyTouchSetting(); },
+      onSetting: (k, v) => { this.cur.setSetting(k, v); if (k === 'home') this.compare.setHome(v); if (k === 'sound') { this.sound.setEnabled(v); document.getElementById('btn-mute').textContent = v ? '🔊' : '🔇'; } if (k === 'touchControls') this._applyTouchSetting(); },
       onReset: () => { this.cur.reset(); this.showMenu(); },
     });
   }
   briefing(i) {
     const route = this.cur.routes[i];
-    this.ui.showBriefing(route, this.cur, { onBack: () => this.showMenu(), onStart: () => this.startRoute(i) });
+    this.ui.showBriefing(route, this.cur, { onBack: () => this.showMenu(), onStart: () => this.startRoute(i), compare: this.compare, driveMode: this.driveMode(route), onDriveMode: (m) => this.cur.setSetting('driveMode', m) });
   }
 
   /** Dim idle backdrop behind the menu: a sleepy Tokyo street. */
@@ -96,12 +106,27 @@ class Game {
     this.quiz = null;
     this.wpIdx = 0;
     this.time = 0;
+    // Guided Mode (default): the car drives itself, the player makes the rule decisions.
+    this.guided = null;
+    if (this.driveMode(route) === 'guided') {
+      this.guided = new Guided({ route, world: this.world, car: this.car, rules: this.rules,
+        hooks: { onFail: (f) => { this.sound.violation(); }, onNote: (m) => this.ui.good(m) } });
+      this.car.speed = this.guided.v;
+    }
     this.renderer.cam.x = this.car.x; this.renderer.cam.y = this.car.y;
     this.ui.close(); this.ui.clearToasts(); this.ui.setTitle(route); this.ui.showHud(true);
-    this._showTouch(this._wantTouch());
+    this.gui.show(!!this.guided);
+    this._showTouch(this._wantTouch() && !this.guided);
     this.mode = 'play';
     this.acc = 0; this.last = performance.now();
   }
+
+  /** 'guided' unless the player chose Free Drive (or the route has no guided script). */
+  driveMode(route) {
+    if (!route || !route.guided) return 'free';
+    return this.cur.progress.settings.driveMode === 'free' ? 'free' : 'guided';
+  }
+  retryDecision() { if (this.guided && this.guided.retry()) this.mode = 'play'; }
 
   startQuiz() {
     const route = buildQuizRoute(Math.floor(Math.random() * 99999), 8);
@@ -111,7 +136,7 @@ class Game {
     this.car = createCar(st.x, st.y, st.heading);
     this.car.topSpeed = 70 / KMH;
     this.controls.reset();
-    this.rules = null;
+    this.rules = null; this.guided = null; this.gui.show(false);
     this.quiz = new QuizRun(route);
     this.wpIdx = 0; this.time = 0;
     this.renderer.cam.x = this.car.x; this.renderer.cam.y = this.car.y;
@@ -134,7 +159,7 @@ class Game {
   _onViolation(v) {
     this.ui.violation(v); this.ui.scoreHit(); this.sound.violation();
     this.renderer.addMarker(v.x, v.y, v.severity === 'critical' ? '#ff2d55' : '#ff6a3d');
-    if (this.cur.progress.settings.pauseOnViolation && this.mode === 'play' && !v.fatal) {
+    if (this.cur.progress.settings.pauseOnViolation && this.mode === 'play' && !v.fatal && !this.guided) {
       this.mode = 'hold'; this.controls.reset();
       this.ui.showHold(() => { this.ui.close(); this.mode = 'play'; this.last = performance.now(); });
     }
@@ -148,9 +173,10 @@ class Game {
     };
     const rec = this.cur.record(this.route, result);
     Object.assign(result, rec);
-    this.mode = 'report'; this.controls.reset(); this._showTouch(false); this.ui.showHud(false); this.ui.clearToasts();
+    this.mode = 'report'; this.controls.reset(); this._showTouch(false); this.ui.showHud(false); this.ui.clearToasts(); this.gui.show(false); this.guided = null;
     this.lastResult = result;
     this.ui.showReport(this.route, result, this.cur, {
+      compare: this.compare,
       onRetry: () => this.startRoute(this.route.index),
       onNext: () => this.briefing(this.route.index + 1),
       onMenu: () => this.showMenu(),
@@ -222,12 +248,15 @@ class Game {
       if (this.endTimer <= 0) this.finishRun(false);
       return;
     }
-    stepCar(car, inp, dt);
+    if (events.includes('retry')) this.retryDecision();
+    if (this.guided) this.guided.step(dt, events);
+    else stepCar(car, inp, dt);
     this.world.update(dt, car);
     this.time += dt;
     if (this.rules) {
       this.rules.update(dt, car, events);
       this._checkWaypoints();
+      if (this.guided && this.guided.phase === 'done' && this.mode === 'play') this.finishRun(true);
     } else if (this.quiz) {
       for (const e of events) { if (e === 'indLeft') car.blinker = car.blinker === -1 ? 0 : -1; if (e === 'indRight') car.blinker = car.blinker === 1 ? 0 : 1; }
       this.world.drainEvents();
@@ -293,6 +322,7 @@ class Game {
         if (rel < 0 && rel > bestRel && Math.abs(angleDiff(car.heading, fr.heading)) < 0.9) { bestRel = rel; signal = this.world.signalState(z.controller, z.group); }
       }
     }
+    if (this.guided) this.gui.update(this.guided.prompt(), car);
     this.ui.updateHud({
       kmh: Math.abs(car.speed) * KMH,
       limit: this.rules && this.rules.on('speed-limit') ? this.rules.speedLimitNow : null,

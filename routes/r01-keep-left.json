@@ -1,57 +1,407 @@
 {
-  "id": "r01-keep-left",
-  "title": "Keep Left",
-  "titleJa": "左側通行",
-  "summary": "Drive on the left, stay on the roadway, make your first left and right turns.",
-  "briefing": "Japan drives on the LEFT. Sit in the middle of the left lane, never cross the centre line, and stay off the pavement. When you turn left, stay close to the left edge; when you turn right, swing round inside the junction and end up in the left lane of the new road.",
-  "newRules": ["keep-left"],
-  "baseRules": ["sidewalk", "collision", "horn"],
-  "checklist": [
-    "Keep the car in the middle of the LEFT lane — the yellow centre line stays on your right.",
-    "Never straddle the centre line. It also warns oncoming cars where you are.",
-    "Turn left: stay near the left kerb. Turn right: go around the centre of the junction, then settle in the left lane.",
-    "The horn is for danger only — there is none on this route."
+ "id": "r01-keep-left",
+ "title": "Keep Left",
+ "titleJa": "左側通行",
+ "summary": "Drive on the left, stay on the roadway, make your first left and right turns.",
+ "briefing": "Japan drives on the LEFT. Sit in the middle of the left lane, never cross the centre line, and stay off the pavement. When you turn left, stay close to the left edge; when you turn right, swing round inside the junction and end up in the left lane of the new road.",
+ "newRules": [
+  "keep-left"
+ ],
+ "baseRules": [
+  "sidewalk",
+  "collision",
+  "horn"
+ ],
+ "checklist": [
+  "Keep the car in the middle of the LEFT lane — the yellow centre line stays on your right.",
+  "Never straddle the centre line. It also warns oncoming cars where you are.",
+  "Turn left: stay near the left kerb. Turn right: go around the centre of the junction, then settle in the left lane.",
+  "The horn is for danger only — there is none on this route."
+ ],
+ "briefSigns": [
+  "priority-road"
+ ],
+ "topSpeedKmh": 40,
+ "speedLimit": 40,
+ "seed": 11,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "M",
+   "s": 8,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "M",
+   "p1": [
+    0,
+    420
+   ],
+   "p2": [
+    0,
+    -80
+   ],
+   "width": 7,
+   "center": "yellow",
+   "name": "Honcho-dori",
+   "nameJa": "本町通り",
+   "sidewalk": 2
+  },
+  {
+   "id": "S1",
+   "p1": [
+    -210,
+    150
+   ],
+   "p2": [
+    150,
+    150
+   ],
+   "width": 6.4,
+   "center": "white",
+   "name": "Side street",
+   "nameJa": "さくら通り",
+   "sidewalk": 1.8
+  },
+  {
+   "id": "N1",
+   "p1": [
+    -110,
+    330
+   ],
+   "p2": [
+    -110,
+    -80
+   ],
+   "width": 6.4,
+   "center": "white",
+   "name": "Ginza lane",
+   "nameJa": "銀座小路",
+   "sidewalk": 1.8
+  },
+  {
+   "id": "S2",
+   "p1": [
+    -210,
+    -10
+   ],
+   "p2": [
+    150,
+    -10
+   ],
+   "width": 6,
+   "center": "white",
+   "name": "Cross street",
+   "nameJa": "東通り",
+   "sidewalk": 1.8
+  },
+  {
+   "id": "S3",
+   "p1": [
+    -210,
+    290
+   ],
+   "p2": [
+    150,
+    290
+   ],
+   "width": 6,
+   "center": "white",
+   "name": "Cross street",
+   "nameJa": "西通り",
+   "sidewalk": 1.8
+  }
+ ],
+ "intersections": [
+  {
+   "id": "J1",
+   "cross": [
+    "M",
+    "S1"
+   ],
+   "r": 8.5
+  },
+  {
+   "id": "J2",
+   "cross": [
+    "N1",
+    "S1"
+   ],
+   "r": 8
+  },
+  {
+   "id": "J3",
+   "cross": [
+    "M",
+    "S2"
+   ],
+   "r": 8
+  },
+  {
+   "id": "J4",
+   "cross": [
+    "N1",
+    "S2"
+   ],
+   "r": 8
+  },
+  {
+   "id": "J5",
+   "cross": [
+    "M",
+    "S3"
+   ],
+   "r": 8
+  },
+  {
+   "id": "J6",
+   "cross": [
+    "N1",
+    "S3"
+   ],
+   "r": 8
+  }
+ ],
+ "npcs": [
+  {
+   "id": "oncoming",
+   "group": "oncoming",
+   "speed": 10,
+   "flow": {
+    "every": [
+     5,
+     9
+    ],
+    "active": {
+     "pos": [
+      0,
+      150
+     ],
+     "r": 190
+    }
+   },
+   "path": [
+    {
+     "road": "M",
+     "s": 495,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "M",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  },
+  {
+   "id": "oncoming2",
+   "group": "oncoming2",
+   "speed": 9,
+   "flow": {
+    "every": [
+     6,
+     10
+    ],
+    "start": 3,
+    "active": {
+     "pos": [
+      -110,
+      100
+     ],
+     "r": 160
+    }
+   },
+   "path": [
+    {
+     "road": "N1",
+     "s": 405,
+     "dir": -1,
+     "lat": "lane"
+    },
+    {
+     "road": "N1",
+     "s": 5,
+     "dir": -1,
+     "lat": "lane"
+    }
+   ]
+  }
+ ],
+ "peds": [
+  {
+   "path": [
+    {
+     "road": "M",
+     "s": 60,
+     "dir": 1,
+     "lat": 4.5
+    },
+    {
+     "road": "M",
+     "s": 110,
+     "dir": 1,
+     "lat": 4.5
+    }
+   ],
+   "speed": 1.2
+  },
+  {
+   "path": [
+    {
+     "road": "M",
+     "s": 180,
+     "dir": 1,
+     "lat": -4.5
+    },
+    {
+     "road": "M",
+     "s": 240,
+     "dir": 1,
+     "lat": -4.5
+    }
+   ],
+   "speed": 1
+  },
+  {
+   "path": [
+    {
+     "road": "S1",
+     "s": 90,
+     "dir": -1,
+     "lat": 4
+    },
+    {
+     "road": "S1",
+     "s": 40,
+     "dir": -1,
+     "lat": 4
+    }
+   ],
+   "speed": 1.1
+  }
+ ],
+ "obstacles": [
+  {
+   "id": "pk1",
+   "pos": {
+    "road": "N1",
+    "s": 300,
+    "dir": 1,
+    "lat": 4.1
+   },
+   "l": 4,
+   "w": 1.7,
+   "heading": -90,
+   "kind": "parked"
+  },
+  {
+   "id": "pk2",
+   "pos": {
+    "road": "S1",
+    "s": 40,
+    "dir": 1,
+    "lat": -4.1
+   },
+   "l": 4,
+   "w": 1.7,
+   "heading": 0,
+   "kind": "parked"
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "M",
+    "s": 225,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Straight ahead — keep to the LEFT of the yellow line",
+   "hintJa": "黄色い線の左側を走ろう"
+  },
+  {
+   "pos": {
+    "road": "S1",
+    "s": 120,
+    "dir": -1,
+    "lat": "lane"
+   },
+   "r": 9,
+   "hint": "Turn LEFT at the junction — stay close to the left edge",
+   "hintJa": "左折：左端に沿って"
+  },
+  {
+   "pos": {
+    "road": "N1",
+    "s": 215,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Turn RIGHT here — go around the middle, finish in the left lane",
+   "hintJa": "右折：交差点の中心の内側を回って左車線へ"
+  },
+  {
+   "pos": {
+    "road": "N1",
+    "s": 392,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Goal ahead — keep left",
+   "hintJa": "ゴールまで左側通行"
+  }
+ ],
+ "guided": {
+  "cruise": 30,
+  "path": [
+   {
+    "road": "M",
+    "s": 8,
+    "dir": 1,
+    "lat": "lane"
+   },
+   [
+    -1.75,
+    151.6
+   ],
+   [
+    -111.6,
+    151.6
+   ],
+   {
+    "road": "N1",
+    "s": 392,
+    "dir": 1,
+    "lat": "lane"
+   }
   ],
-  "briefSigns": ["priority-road"],
-  "topSpeedKmh": 40,
-  "speedLimit": 40,
-  "seed": 11,
-  "coach": true,
-  "start": { "pos": { "road": "M", "s": 8, "dir": 1, "lat": "lane" } },
-  "roads": [
-    { "id": "M",  "p1": [0, 420],    "p2": [0, -80],   "width": 7, "center": "yellow", "name": "Honcho-dori", "nameJa": "本町通り", "sidewalk": 2 },
-    { "id": "S1", "p1": [-210, 150], "p2": [150, 150], "width": 6.4, "center": "white", "name": "Side street", "nameJa": "さくら通り", "sidewalk": 1.8 },
-    { "id": "N1", "p1": [-110, 330], "p2": [-110, -80], "width": 6.4, "center": "white", "name": "Ginza lane", "nameJa": "銀座小路", "sidewalk": 1.8 },
-    { "id": "S2", "p1": [-210, -10], "p2": [150, -10], "width": 6, "center": "white", "name": "Cross street", "nameJa": "東通り", "sidewalk": 1.8 },
-    { "id": "S3", "p1": [-210, 290], "p2": [150, 290], "width": 6, "center": "white", "name": "Cross street", "nameJa": "西通り", "sidewalk": 1.8 }
-  ],
-  "intersections": [
-    { "id": "J1", "cross": ["M", "S1"], "r": 8.5 },
-    { "id": "J2", "cross": ["N1", "S1"], "r": 8 },
-    { "id": "J3", "cross": ["M", "S2"], "r": 8 },
-    { "id": "J4", "cross": ["N1", "S2"], "r": 8 },
-    { "id": "J5", "cross": ["M", "S3"], "r": 8 },
-    { "id": "J6", "cross": ["N1", "S3"], "r": 8 }
-  ],
-  "npcs": [
-    { "id": "oncoming", "group": "oncoming", "speed": 10, "flow": { "every": [5, 9], "active": { "pos": [0, 150], "r": 190 } },
-      "path": [ { "road": "M", "s": 495, "dir": -1, "lat": "lane" }, { "road": "M", "s": 5, "dir": -1, "lat": "lane" } ] },
-    { "id": "oncoming2", "group": "oncoming2", "speed": 9, "flow": { "every": [6, 10], "start": 3, "active": { "pos": [-110, 100], "r": 160 } },
-      "path": [ { "road": "N1", "s": 405, "dir": -1, "lat": "lane" }, { "road": "N1", "s": 5, "dir": -1, "lat": "lane" } ] }
-  ],
-  "peds": [
-    { "path": [ { "road": "M", "s": 60, "dir": 1, "lat": 4.5 }, { "road": "M", "s": 110, "dir": 1, "lat": 4.5 } ], "speed": 1.2 },
-    { "path": [ { "road": "M", "s": 180, "dir": 1, "lat": -4.5 }, { "road": "M", "s": 240, "dir": 1, "lat": -4.5 } ], "speed": 1.0 },
-    { "path": [ { "road": "S1", "s": 90, "dir": -1, "lat": 4.0 }, { "road": "S1", "s": 40, "dir": -1, "lat": 4.0 } ], "speed": 1.1 }
-  ],
-  "obstacles": [
-    { "id": "pk1", "pos": { "road": "N1", "s": 300, "dir": 1, "lat": 4.1 }, "l": 4.0, "w": 1.7, "heading": -90, "kind": "parked" },
-    { "id": "pk2", "pos": { "road": "S1", "s": 40, "dir": 1, "lat": -4.1 }, "l": 4.0, "w": 1.7, "heading": 0, "kind": "parked" }
-  ],
-  "waypoints": [
-    { "pos": { "road": "M", "s": 225, "dir": 1, "lat": "lane" }, "r": 9, "hint": "Straight ahead — keep to the LEFT of the yellow line", "hintJa": "黄色い線の左側を走ろう" },
-    { "pos": { "road": "S1", "s": 120, "dir": -1, "lat": "lane" }, "r": 9, "hint": "Turn LEFT at the junction — stay close to the left edge", "hintJa": "左折：左端に沿って" },
-    { "pos": { "road": "N1", "s": 215, "dir": 1, "lat": "lane" }, "r": 10, "hint": "Turn RIGHT here — go around the middle, finish in the left lane", "hintJa": "右折：交差点の中心の内側を回って左車線へ" },
-    { "pos": { "road": "N1", "s": 392, "dir": 1, "lat": "lane" }, "r": 10, "hint": "Goal ahead — keep left", "hintJa": "ゴールまで左側通行" }
+  "decisions": [
+   {
+    "kind": "turn",
+    "turn": "left",
+    "at": [
+     -1.75,
+     153.4
+    ],
+    "forceSignal": true
+   },
+   {
+    "kind": "turn",
+    "turn": "right",
+    "at": [
+     -107.8,
+     151.6
+    ],
+    "forceSignal": true
+   }
   ]
+ }
 }

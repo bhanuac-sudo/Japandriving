@@ -4,10 +4,24 @@
  "titleJa": "踏切",
  "summary": "Stop, look, listen — at EVERY level crossing, even with the barrier up and no train in sight.",
  "briefing": "Before every 踏切 you must stop just before the crossing, check both ways, and only then go — even when the barrier is up and the track looks empty. Never enter when the alarm rings or the barrier is moving, and never enter if traffic ahead means you could get stuck on the tracks. (The only exception is a crossing with its own green traffic signal.)",
- "newRules": ["level-crossing"],
- "baseRules": ["sidewalk", "collision", "horn"],
- "checklist": ["Crossing 1: barrier up, no train. You STILL stop and look.", "Crossing 2: the alarm starts as you approach. Wait for the train and the barrier to rise fully.", "Crossing 3: the alarm may start after you have stopped. Stay stopped. A car queue ahead means the exit is not clear — wait.", "Keep left on the crossing and never stop on the rails."],
- "briefSigns": ["railway", "stop"],
+ "newRules": [
+  "level-crossing"
+ ],
+ "baseRules": [
+  "sidewalk",
+  "collision",
+  "horn"
+ ],
+ "checklist": [
+  "Crossing 1: barrier up, no train. You STILL stop and look.",
+  "Crossing 2: the alarm starts as you approach. Wait for the train and the barrier to rise fully.",
+  "Crossing 3: the alarm may start after you have stopped. Stay stopped. A car queue ahead means the exit is not clear — wait.",
+  "Keep left on the crossing and never stop on the rails."
+ ],
+ "briefSigns": [
+  "railway",
+  "stop"
+ ],
  "topSpeedKmh": 40,
  "speedLimit": 40,
  "seed": 61,
@@ -23,8 +37,14 @@
  "roads": [
   {
    "id": "R",
-   "p1": [0, 520],
-   "p2": [0, -200],
+   "p1": [
+    0,
+    520
+   ],
+   "p2": [
+    0,
+    -200
+   ],
    "width": 6.4,
    "center": "yellow",
    "name": "Station road",
@@ -35,20 +55,38 @@
  "rails": [
   {
    "id": "RA",
-   "p1": [-220, 330],
-   "p2": [220, 330],
+   "p1": [
+    -220,
+    330
+   ],
+   "p2": [
+    220,
+    330
+   ],
    "tracks": 2
   },
   {
    "id": "RB",
-   "p1": [-220, 130],
-   "p2": [220, 130],
+   "p1": [
+    -220,
+    130
+   ],
+   "p2": [
+    220,
+    130
+   ],
    "tracks": 2
   },
   {
    "id": "RC",
-   "p1": [-220, -70],
-   "p2": [220, -70],
+   "p1": [
+    -220,
+    -70
+   ],
+   "p2": [
+    220,
+    -70
+   ],
    "tracks": 2
   }
  ],
@@ -138,10 +176,16 @@
    "group": "oncomingR",
    "speed": 9,
    "flow": {
-    "every": [10, 16],
+    "every": [
+     10,
+     16
+    ],
     "start": 5,
     "active": {
-     "pos": [0, 100],
+     "pos": [
+      0,
+      100
+     ],
      "r": 260
     }
    },
@@ -225,5 +269,36 @@
    "hint": "Goal ahead",
    "hintJa": "ゴールへ"
   }
- ]
+ ],
+ "compare": [
+  "level-crossing"
+ ],
+ "guided": {
+  "cruise": 30,
+  "path": [
+   {
+    "road": "R",
+    "s": 10,
+    "dir": 1,
+    "lat": "lane"
+   },
+   {
+    "road": "R",
+    "s": 690,
+    "dir": 1,
+    "lat": "lane"
+   }
+  ],
+  "decisions": [
+   {
+    "zone": "LC1"
+   },
+   {
+    "zone": "LC2"
+   },
+   {
+    "zone": "LC3"
+   }
+  ]
+ }
 }

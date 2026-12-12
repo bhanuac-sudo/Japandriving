@@ -5,25 +5,39 @@
 // reads `controls.state` and `controls.drainEvents()`, never a device directly.
 //
 // Keyboard : ↑/W accelerate · ↓/S brake (hold when stopped = reverse) · ←/→ or A/D steer
+//            (defaults — all rebindable in Settings)
 //            Q = left indicator · E = right indicator · Space/H = horn · C = cruise · Esc/P = pause
 // Touch    : left column = accelerate (top) / brake (bottom) pedals,
 //            right pad = steering (drag left/right), buttons = horn, ◀ ▶ indicators, cruise.
 
 import { clamp } from './util.js';
 
-const KEYMAP = {
-  ArrowUp: 'up', KeyW: 'up',
-  ArrowDown: 'down', KeyS: 'down',
-  ArrowLeft: 'left', KeyA: 'left',
-  ArrowRight: 'right', KeyD: 'right',
+// Rebindable keys. Each action has a list of KeyboardEvent.code values. Defaults put everything within
+// reach of ONE hand on the WASD cluster (arrows work too): W/S accelerate/brake, A/D steer,
+// Q/E indicators, F or Space horn. In Guided Mode W = Go, S = Brake/Stop.
+export const DEFAULT_BINDINGS = {
+  up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
+  indLeft: ['KeyQ', 'Comma'], indRight: ['KeyE', 'Period'], horn: ['KeyF', 'Space'],
+  cruise: ['KeyC'], pause: ['Escape', 'KeyP'], go: ['Enter'], retry: ['KeyR'],
 };
-const EVENT_KEYS = {
-  KeyQ: 'indLeft', Comma: 'indLeft',
-  KeyE: 'indRight', Period: 'indRight',
-  Space: 'horn', KeyH: 'horn',
-  KeyC: 'cruise',
-  Escape: 'pause', KeyP: 'pause',
+export const ACTION_LABELS = {
+  up: 'Accelerate / Go', down: 'Brake / Stop', left: 'Steer left', right: 'Steer right',
+  indLeft: 'Indicate left', indRight: 'Indicate right', horn: 'Horn', cruise: 'Cruise assist', pause: 'Pause', go: 'Go (extra key)', retry: 'Retry decision',
 };
+const HELD = new Set(['up', 'down', 'left', 'right']);
+const STORE = 'japandriving.keys.v1';
+
+export function loadBindings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved) return { ...structuredClone(DEFAULT_BINDINGS), ...saved };
+  } catch (e) { /* ignore */ }
+  return structuredClone(DEFAULT_BINDINGS);
+}
+export function saveBindings(b) { try { localStorage.setItem(STORE, JSON.stringify(b)); } catch (e) { /* ignore */ } }
+export function keyLabel(code) {
+  return code.replace(/^Key/, '').replace(/^Digit/, '').replace('Arrow', '').replace('Escape', 'Esc').replace('Space', 'Space').replace('Comma', ',').replace('Period', '.');
+}
 
 export class Controls {
   constructor() {
@@ -36,7 +50,15 @@ export class Controls {
     this.hornHeld = false;
     this.usingTouch = false;
     this.state = { throttle: 0, brake: 0, steer: 0 };
+    this.bindings = loadBindings();
+    this._rebuild();
     this._bindKeyboard();
+  }
+
+  setBindings(b) { this.bindings = b; saveBindings(b); this._rebuild(); }
+  _rebuild() {
+    this.codeToAction = {};
+    for (const [act, codes] of Object.entries(this.bindings)) for (const c of codes) this.codeToAction[c] = act;
   }
 
   /** Called every frame by the game loop; merges all devices into `state`. */
@@ -73,18 +95,26 @@ export class Controls {
   _bindKeyboard() {
     window.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (KEYMAP[e.code]) { this.keys[KEYMAP[e.code]] = true; e.preventDefault(); return; }
-      if (EVENT_KEYS[e.code]) {
-        e.preventDefault();
-        if (e.repeat) return;
-        const ev = EVENT_KEYS[e.code];
-        if (ev === 'horn') this.hornHeld = true;
-        this.push(ev);
+      if (this.capturing) return;                                  // the remap panel is listening for a key
+      if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      const act = this.codeToAction[e.code];
+      if (!act) return;
+      e.preventDefault();
+      if (HELD.has(act)) {
+        this.keys[act] = true;
+        // Guided Mode reads the same keys as discrete decisions: accelerate = Go, brake = Brake/Stop
+        if (!e.repeat) { if (act === 'up') this.push('go'); if (act === 'down') this.push('stop'); }
+        return;
       }
+      if (e.repeat) return;
+      if (act === 'horn') this.hornHeld = true;
+      this.push(act);
     });
     window.addEventListener('keyup', (e) => {
-      if (KEYMAP[e.code]) { this.keys[KEYMAP[e.code]] = false; e.preventDefault(); }
-      if (EVENT_KEYS[e.code] === 'horn') this.hornHeld = false;
+      const act = this.codeToAction[e.code];
+      if (!act) return;
+      if (HELD.has(act)) { this.keys[act] = false; e.preventDefault(); }
+      if (act === 'horn') this.hornHeld = false;
     });
     window.addEventListener('blur', () => this.reset());
   }

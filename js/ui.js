@@ -4,6 +4,7 @@
 import { drawSign, SIGNS, SIGN_IDS } from './signs.js';
 import { RULE_INFO } from './rules-engine.js';
 import { PASS_SCORE } from './curriculum.js';
+import { ACTION_LABELS, DEFAULT_BINDINGS, keyLabel } from './controls.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -28,6 +29,7 @@ export class UI {
     };
     this._lastHint = '';
     this._limit = null;
+    this.compare = null;          // set by Game: home-country comparison lookup
   }
 
   // ------------------------------------------------------------------ HUD
@@ -68,7 +70,8 @@ export class UI {
       <div class="what"><span class="pts">−${lose}</span>${esc(v.what)}</div>
       <div class="why">${esc(v.why)}</div>
       ${v.tip ? `<div class="why" style="color:#ffd76a;margin-top:3px">💡 ${esc(v.tip)}</div>` : ''}
-      <div class="art">${esc(v.article)}${v.points ? ` · ${v.points} pt` : ''}${v.fine ? ` · ${esc(v.fine)}` : ''}</div>`;
+      <div class="art">${esc(v.article)}${v.points ? ` · ${v.points} pt` : ''}${v.fine ? ` · ${esc(v.fine)}` : ''}</div>
+      ${this.compare ? this.compare.html(this.compare.constructor.forViolation(v.rule, v.key)) : ''}`;
     this._pushToast(el, v.severity === 'critical' ? 13000 : 10500);
   }
   good(msg) {
@@ -152,8 +155,14 @@ export class UI {
       ${newRules.length ? `<h2>New in this route</h2>${newRules.map((r) => `<div class="panel"><h3>${esc(r.name)} · <span style="color:var(--red)">${esc(r.ja)}</span></h3><p class="small">${esc(r.lesson)}</p><div class="small" style="color:var(--teal)">${esc(r.article)}</div></div>`).join('')}` : ''}
       ${sign ? `<h2>Signs you'll meet</h2><div class="signs">${sign}</div>` : ''}
       ${route.checklist ? `<h2>Instructor's checklist</h2><div class="panel"><ul style="margin:0;padding-left:20px;line-height:1.55">${route.checklist.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+      ${this._compareBlock(route, h.compare)}
+      <h2>How you drive this route</h2>
+      <div class="panel">
+        <label class="sw"><input type="radio" name="dm" value="guided" ${h.driveMode === 'guided' ? 'checked' : ''} ${route.guided ? '' : 'disabled'}> <span><b>Guided Mode</b> — the car drives itself; you make the rule decisions (indicate, brake/stop, go). Recommended.</span></label>
+        <label class="sw"><input type="radio" name="dm" value="free" ${h.driveMode === 'free' ? 'checked' : ''}> <span><b>Free Drive</b> — you steer, accelerate and brake yourself.</span></label>
+      </div>
       <h2>Controls</h2>
-      <div class="panel"><table class="keys">
+      <div class="panel">${route.guided ? `<p class="small mute" style="margin-top:0">Guided Mode: <span class="kbd">W</span>/<span class="kbd">↑</span> or Enter = Go · <span class="kbd">S</span>/<span class="kbd">↓</span> = Brake/Stop · <span class="kbd">Q</span> <span class="kbd">E</span> = indicators · <span class="kbd">F</span>/<span class="kbd">Space</span> = horn · <span class="kbd">R</span> = retry. On a phone use the buttons. Free Drive keys are below.</p>` : ''}<table class="keys">
         <tr><td><span class="kbd">↑</span> / <span class="kbd">W</span></td><td>Accelerate (hold to build speed; release to coast)</td></tr>
         <tr><td><span class="kbd">↓</span> / <span class="kbd">S</span></td><td>Brake (hold while stopped to reverse)</td></tr>
         <tr><td><span class="kbd">←</span> <span class="kbd">→</span> / <span class="kbd">A</span> <span class="kbd">D</span></td><td>Steer</td></tr>
@@ -166,6 +175,18 @@ export class UI {
     this._fillSignCanvases(w);
     $('#b-back', w).onclick = h.onBack;
     $('#b-go', w).onclick = h.onStart;
+    w.querySelectorAll('input[name=dm]').forEach((r) => { r.onchange = () => h.onDriveMode(r.value); });
+  }
+
+  /** "Japan vs your home country" callouts for the rules a route teaches. */
+  _compareBlock(route, compare) {
+    if (!compare || !compare.active) return '';
+    const ids = [...new Set([...(route.compare || []), ...(route.newRules || [])])];
+    const items = ids.map((id) => compare.html(id)).filter(Boolean);
+    if (!items.length) return '';
+    const home = compare.data.countries[compare.home.country];
+    const city = home.cities[compare.home.city];
+    return `<h2>Compared with ${esc(city ? city.name + ', ' : '')}${esc(home.name)}</h2><div class="cmpblock">${items.join('')}</div>`;
   }
 
   // ------------------------------------------------------------------ pause
@@ -195,6 +216,7 @@ export class UI {
       for (const v of items) { if (seen[v.key]) { seen[v.key].count++; } else { seen[v.key] = { ...v, count: 1 }; uniq.push(seen[v.key]); } }
       return `<div class="vgroup"><h3>${esc(info.name)} <span style="color:var(--red)">${esc(info.ja)}</span> <span class="mute small">× ${items.length}</span></h3>
         <div class="small" style="color:var(--teal)">${esc(info.article)}${info.points ? ` · ${info.points} point${info.points > 1 ? 's' : ''} on a real licence` : ''}${info.fine ? ` · ${esc(info.fine)}` : ''}</div>
+        ${h.compare ? h.compare.html(rule) : ''}
         ${uniq.map((v) => `<div class="vitem ${v.severity}"><div class="t">${esc(v.title)} <span class="mute small">${esc(v.titleJa)}${v.count > 1 ? ` · ×${v.count}` : ''} · ${fmtTime(v.time)}</span></div>
           <div class="w">${esc(v.what)}</div><div class="y">${esc(v.why)}</div>${v.tip ? `<div class="tip">💡 ${esc(v.tip)}</div>` : ''}</div>`).join('')}</div>`;
     }).join('');
@@ -275,7 +297,21 @@ export class UI {
 
   showSettings(cur, h) {
     const s = cur.progress.settings;
+    const cmp = h.compare;
+    const countries = cmp ? cmp.countries() : [];
+    const homeC = (s.home && s.home.country) || '', homeCity = (s.home && s.home.city) || '';
     const w = this._open(`<button class="btn alt" id="t-back">← Routes</button><h1>Settings</h1>
+      <div class="panel"><h3>Driving mode</h3>
+        <label class="sw"><input type="radio" name="t-dm" value="guided" ${s.driveMode !== 'free' ? 'checked' : ''}> <span><b>Guided Mode</b> (default) — you decide, the car drives</span></label>
+        <label class="sw"><input type="radio" name="t-dm" value="free" ${s.driveMode === 'free' ? 'checked' : ''}> <span><b>Free Drive</b> — steer, accelerate and brake yourself</span></label>
+      </div>
+      <div class="panel"><h3>Compare with my home country</h3>
+        <p class="small mute" style="margin-top:0">Every rule explanation gets a line saying "same as home" or "different — and the trap".</p>
+        <div class="row"><label>Country <select id="t-country"><option value="">None</option>${countries.map((c) => `<option value="${c.code}" ${c.code === homeC ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+        <label>City <select id="t-city"></select></label></div>
+      </div>
+      <div class="panel"><h3>Keyboard</h3><p class="small mute" style="margin-top:0">Click a key box, then press the key you want. Each action has two slots.</p><div id="t-keys"></div>
+        <button class="btn alt" id="t-keys-reset" style="margin-top:8px">Reset keys to default</button></div>
       <div class="panel">
         <label class="sw"><input type="checkbox" id="t-sound" ${s.sound ? 'checked' : ''}> Sound effects</label>
         <label class="sw"><input type="checkbox" id="t-unlock" ${s.unlockAll ? 'checked' : ''}> Unlock all routes (skip the curriculum)</label>
@@ -286,12 +322,49 @@ export class UI {
       <div class="panel"><h3>Progress</h3><p class="small mute">Saved in this browser (localStorage). Routes unlocked: ${Math.min(cur.progress.unlocked + 1, cur.routes.length)} / ${cur.routes.length}.</p>
         <button class="btn red" id="t-reset">Reset progress</button></div>`);
     $('#t-touch', w).value = s.touchControls || 'auto';
+    w.querySelectorAll('input[name=t-dm]').forEach((r) => { r.onchange = () => h.onSetting('driveMode', r.value); });
+    const fillCities = () => {
+      const code = $('#t-country', w).value;
+      const c = countries.find((x) => x.code === code);
+      $('#t-city', w).innerHTML = c ? `<option value="">Any city</option>` + c.cities.map((ct) => `<option value="${ct.code}" ${ct.code === homeCity ? 'selected' : ''}>${esc(ct.name)} (${esc(ct.region)})</option>`).join('') : '<option value="">—</option>';
+      $('#t-city', w).disabled = !c;
+    };
+    fillCities();
+    $('#t-country', w).onchange = () => { fillCities(); h.onSetting('home', { country: $('#t-country', w).value, city: '' }); };
+    $('#t-city', w).onchange = () => h.onSetting('home', { country: $('#t-country', w).value, city: $('#t-city', w).value });
+    this._keyPanel($('#t-keys', w), h.controls);
+    $('#t-keys-reset', w).onclick = () => { h.controls.setBindings(structuredClone(DEFAULT_BINDINGS)); this._keyPanel($('#t-keys', w), h.controls); };
     $('#t-back', w).onclick = h.onBack;
     $('#t-sound', w).onchange = (e) => h.onSetting('sound', e.target.checked);
     $('#t-unlock', w).onchange = (e) => h.onSetting('unlockAll', e.target.checked);
     $('#t-pause', w).onchange = (e) => h.onSetting('pauseOnViolation', e.target.checked);
     $('#t-touch', w).onchange = (e) => h.onSetting('touchControls', e.target.value);
     $('#t-reset', w).onclick = () => { if (confirm('Reset all progress?')) h.onReset(); };
+  }
+
+  /** Key remapping table: two slots per action; click a slot then press a key. */
+  _keyPanel(root, controls) {
+    const rows = Object.keys(ACTION_LABELS).map((act) => {
+      const codes = controls.bindings[act] || [];
+      return `<tr><td>${esc(ACTION_LABELS[act])}</td>${[0, 1].map((i) => `<td><button class="btn alt keyslot" data-act="${act}" data-i="${i}" style="min-height:34px;padding:4px 12px">${codes[i] ? esc(keyLabel(codes[i])) : '—'}</button></td>`).join('')}</tr>`;
+    }).join('');
+    root.innerHTML = `<table class="keys">${rows}</table>`;
+    root.querySelectorAll('.keyslot').forEach((b) => {
+      b.onclick = () => {
+        b.textContent = 'press a key…'; controls.capturing = true;
+        const on = (e) => {
+          e.preventDefault(); e.stopPropagation();
+          window.removeEventListener('keydown', on, true); controls.capturing = false;
+          if (e.code === 'Escape') { this._keyPanel(root, controls); return; }
+          const nb = structuredClone(controls.bindings);
+          for (const k of Object.keys(nb)) nb[k] = nb[k].filter((c) => c !== e.code);       // a key can only do one thing
+          const arr = nb[b.dataset.act]; arr[Number(b.dataset.i)] = e.code;
+          nb[b.dataset.act] = arr.filter(Boolean);
+          controls.setBindings(nb); this._keyPanel(root, controls);
+        };
+        window.addEventListener('keydown', on, true);
+      };
+    });
   }
 
   /** "Read the explanation" hold: transparent overlay with a Continue button; toasts stay visible above it. */
