@@ -33,7 +33,13 @@
       <div class="hud-right">
         <div id="hud-score" class="chip score" title="Score">100</div>
         <button id="btn-mute" class="chip" aria-label="Sound">🔊</button>
+        <button id="btn-exit" class="chip exit" aria-label="Exit to menu" title="Exit to menu">✕ Menu</button>
       </div>
+    </div>
+    <button id="btn-view" class="chip view" aria-label="Switch camera view" aria-pressed="false">View: Top-Down</button>
+    <div id="side">
+      <div id="objective" aria-live="polite"></div>
+      <div id="g-panel" aria-live="polite"></div>
     </div>
     <div id="hint" class="hint"></div>
     <div id="signal-mini" class="signal-mini" hidden></div>
@@ -61,7 +67,6 @@
 
   <!-- Guided Mode: decision prompt + high-level action buttons (thumb zones: left cluster / right cluster) -->
   <div id="guided" hidden>
-    <div id="g-panel" aria-live="polite"></div>
     <div id="g-bar">
       <div class="g-left">
         <button data-act="indLeft" class="gbtn ind" aria-label="Indicate left"><b>◀</b><span>LEFT</span></button>

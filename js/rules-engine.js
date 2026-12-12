@@ -30,6 +30,8 @@ export const RULE_INFO = {
     lesson: 'Signal 30 m before the point where you turn left or right at a junction (3 seconds before a lane change), and keep signalling until the turn is finished. Turn at walking pace (徐行).' },
   'right-turn':     { name: 'Turning right across traffic', ja: '右折', article: '道路交通法 第37条・第38条・第34条', order: 6.5, points: 2, fine: '¥7,000',
     lesson: 'Japan drives on the left, so a right turn crosses the oncoming lane. Give way in this order: pedestrians on the road you enter, oncoming vehicles turning left, then oncoming vehicles going straight. Signal 30 m before the junction and turn slowly. At busy signals a green arrow lets right-turners go while oncoming traffic is held.' },
+  'roundabout':     { name: 'Roundabouts (clockwise)', ja: '環状交差点', article: '道路交通法 第35条の2・第37条の2 (要確認)', order: 6.7, points: 2, fine: '¥7,000',
+    lesson: 'Traffic circulates CLOCKWISE. Slow down (徐行) at the entry and give way to vehicles already in the circle (they come from your right). Do not signal on entry; signal LEFT to leave, from just after the exit before yours. Watch for pedestrians at the exits.' },
   'traffic-signal': { name: 'Obey traffic signals', ja: '信号機', article: '道路交通法 第7条・同施行令 第2条', order: 7, points: 2, fine: '¥9,000',
     lesson: 'Red: stop at the stop line. Yellow: stop at the line unless you are so close you cannot stop safely. There is no turning on red in Japan unless an arrow allows it.' },
   'crosswalk':      { name: 'Pedestrians first at crossings', ja: '横断歩道の歩行者優先', article: '道路交通法 第38条', order: 8, points: 2, fine: '¥9,000',

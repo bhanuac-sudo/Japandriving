@@ -262,11 +262,31 @@ async function guidedScenario(name, routeId, policy, expect) {
   results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  — ${detail}`);
   await page.close();
 }
-for (const id of ['r01-keep-left', 'r02-stop-sign', 'r06-railway', 'r11-right-turns'])
+for (const id of ['r01-keep-left', 'r02-stop-sign', 'r06-railway', 'r11-right-turns', 'r12-roundabout'])
   await guidedScenario(`guided ${id}: correct decisions complete the route cleanly`, id, 'oracle', (r) => r.done && r.fails.length === 0 && r.score >= 90);
 await guidedScenario('guided r11: pressing Go too early is rejected (pedestrian priority)', 'r11-right-turns', 'eager', (r) => r.fails.length > 0);
+await guidedScenario('guided r12: entering while a vehicle circulates is rejected (give way)', 'r12-roundabout', 'eager', (r) => r.fails.length > 0);
+await guidedScenario('guided r12: leaving without the left signal is rejected', 'r12-roundabout', 'nosignal', (r) => r.fails.length > 0);
 await guidedScenario('guided r06: not waiting at the crossing is rejected', 'r06-railway', 'eager', (r) => r.fails.length > 0);
 await guidedScenario('guided r01: no indicator 30 m before the turn is rejected', 'r01-keep-left', 'nosignal', (r) => r.fails.length > 0);
+
+// ---------------------------------------------------------------- HUD: view toggle, objective panel, exit
+await scenario(browser, 'hud: view toggle switches to a driver perspective, persists while moving, exit works', 'r06-railway', async () => {
+  const g = window.__jd;
+  const px = () => { const c = document.getElementById('game'); const x = c.getContext('2d'); const d = x.getImageData(c.width / 2 | 0, c.height * 0.2 | 0, 1, 1).data; return [d[0], d[1], d[2]].join(','); };
+  const first = document.getElementById('btn-view').textContent;
+  document.getElementById('btn-view').click();
+  await new Promise((r) => setTimeout(r, 300));
+  const driver = g.renderer.viewMode === 'driver' && document.getElementById('btn-view').textContent === 'View: Driver';
+  const skyAtTop = px();                                   // sky blue in the driver view (road/ground in top-down)
+  g.step(1 / 60, ['go']); for (let i = 0; i < 120; i++) g.step(1 / 60, []);
+  await new Promise((r) => setTimeout(r, 200));
+  const still = g.renderer.viewMode === 'driver' && g.cur.progress.settings.view === 'driver';
+  const obj = document.getElementById('objective').innerText;
+  const objOk = /NOW/.test(obj) && /Railway crossing/i.test(obj) && document.querySelectorAll('#objective .ob-steps li').length >= 3;
+  window.confirm = () => true; document.getElementById('btn-exit').click();
+  return { ok: first === 'View: Top-Down' && driver && still && objOk && g.mode === 'menu', detail: JSON.stringify({ first, driver, still, objOk, skyAtTop, mode: g.mode }) };
+});
 
 await browser.close();
 const failed = results.filter((r) => !r.ok);

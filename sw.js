@@ -1,6 +1,6 @@
 // Service worker: precache the whole app so it runs offline.
 // Bump CACHE when any asset changes (the deploy workflow also stamps it).
-const CACHE = 'jpdriving-v1';
+const CACHE = 'jpdriving-v2';
 const ASSETS = [
   "./",
   "index.html",
@@ -15,8 +15,10 @@ const ASSETS = [
   "js/guided-ui.js",
   "js/guided.js",
   "js/main.js",
+  "js/objective.js",
   "js/physics.js",
   "js/quiz.js",
+  "js/renderer-pov.js",
   "js/renderer.js",
   "js/rules-engine.js",
   "js/signs.js",
@@ -34,6 +36,7 @@ const ASSETS = [
   "routes/r09-speed.json",
   "routes/r10-scramble.json",
   "routes/r11-right-turns.json",
+  "routes/r12-roundabout.json",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",

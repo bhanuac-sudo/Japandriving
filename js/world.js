@@ -39,6 +39,7 @@ export class World {
     this.onceNpcs = [];
     this.peds = [];
     this.rails = [];
+    this.rings = [];                // roundabouts: {x,y,inner,outer}
     this.trains = [];
     this.crossings = [];
     this.decorPeds = [];
@@ -51,6 +52,7 @@ export class World {
   _build() {
     const R = this.route;
     for (const r of R.roads) this._addRoad(r);
+    for (const g of R.rings || []) this._addRing(g);
     for (const r of R.rails || []) this._addRail(r);
     for (const i of R.intersections || []) this._addIntersection(i);
     for (const z of R.zones || []) this._addZone(z);
@@ -70,6 +72,15 @@ export class World {
     this.waypoints = (R.waypoints || []).map((w) => ({ ...this.pos(w.pos), r: w.r || 8, hint: w.hint || '', hintJa: w.hintJa || '' }));
     this.goal = this.waypoints[this.waypoints.length - 1];
     this._bounds();
+  }
+
+  /** Roundabout: asphalt annulus (inner..outer) around a raised island; circulation is CLOCKWISE (left-hand traffic). */
+  _addRing(g) {
+    const ring = { id: g.id, x: g.c[0], y: g.c[1], inner: g.inner || 9, outer: g.outer || 16 };
+    this.rings.push(ring);
+    const poly = [];
+    for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; poly.push({ x: ring.x + Math.cos(a) * ring.inner, y: ring.y + Math.sin(a) * ring.inner }); }
+    this.solids.push({ poly, bbox: [ring.x - ring.inner, ring.y - ring.inner, ring.x + ring.inner, ring.y + ring.inner], kind: 'island' });
   }
 
   _addRoad(r) {
@@ -628,7 +639,7 @@ export class World {
         const P = end ? r.p2 : r.p1;
         const dir = end ? 1 : -1;
         const joined = this.roads.some((o) => o !== r && closestOnSegment(P.x, P.y, o.p1.x, o.p1.y, o.p2.x, o.p2.y).d < o.half + 0.5);
-        if (joined) continue;
+        if (joined || this.rings.some((g) => Math.abs(Math.hypot(P.x - g.x, P.y - g.y) - g.outer) < 1.5)) continue;   // arm opens onto a roundabout
         const cx = P.x + r.d.x * dir * 0.6, cy = P.y + r.d.y * dir * 0.6;
         const poly = boxCorners(cx, cy, r.heading, 0.6, r.half + r.sidewalk + 1);
         this.solids.push({ poly, bbox: bboxOf(poly), kind: 'wall' });
@@ -667,6 +678,7 @@ export class World {
           const c = closestOnSegment(cx, cy, r.p1.x, r.p1.y, r.p2.x, r.p2.y);
           if (c.d < r.half + r.sidewalk + reach + 0.2) { blocked = true; break; }
         }
+        if (!blocked) for (const g of this.rings) { if (Math.hypot(cx - g.x, cy - g.y) < g.outer + 3 + reach) { blocked = true; break; } }
         if (!blocked) for (const rl of this.rails) {
           const c = closestOnSegment(cx, cy, rl.p1.x, rl.p1.y, rl.p2.x, rl.p2.y);
           if (c.d < rl.width / 2 + 2.5 + reach) { blocked = true; break; }
@@ -707,6 +719,7 @@ export class World {
   }
   /** True when the point lies on any asphalt. */
   onAsphalt(x, y) {
+    for (const g of this.rings) { const d = Math.hypot(x - g.x, y - g.y); if (d >= g.inner && d <= g.outer) return true; }
     for (const r of this.roads) {
       const c = closestOnSegment(x, y, r.p1.x, r.p1.y, r.p2.x, r.p2.y);
       if (c.d <= r.half) return true;

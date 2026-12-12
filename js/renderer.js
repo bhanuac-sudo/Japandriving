@@ -4,6 +4,7 @@
 import { drawSign, FONT_JA } from './signs.js';
 import { CAR } from './physics.js';
 import { fwd, leftOf, clamp, wrapAngle } from './util.js';
+import { renderDriver } from './renderer-pov.js';
 
 const C = {
   ground: '#7e8672', kerb: '#8f8b82', sidewalk: '#cfcbc0', asphalt: '#43474e', asphaltNarrow: '#4a4e55',
@@ -15,6 +16,7 @@ export class Renderer {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.cam = { x: 0, y: 0, scale: 14, shake: 0 };
+    this.viewMode = 'top';   // 'top' (default, tutorial) | 'driver' (windshield perspective)
     this.dpr = 1;
     this.w = 0; this.h = 0;
     this.markers = [];       // violation rings {x,y,t,color}
@@ -40,6 +42,12 @@ export class Renderer {
   render(world, car, game) {
     const ctx = this.ctx;
     this.time += 1 / 60;
+    if (this.viewMode === 'driver' && game && game.mode !== 'menu' && game.mode !== 'loading') {
+      this._markersDecay();
+      renderDriver(this, world, car, game);
+      return;
+    }
+    this._povH = null;
     const cam = this.cam;
     // look a little ahead of the car so the road in front is visible
     const f = fwd(car.heading);
@@ -71,6 +79,7 @@ export class Renderer {
     this._trains(world, view);
     this._upright(world, view);
     this._markers(game);
+    this._hazardLabels(game);
     ctx.restore();
     this._compass(world, car, game);
   }
@@ -92,6 +101,7 @@ export class Renderer {
       ctx.strokeStyle = r.width < 5.4 ? C.asphaltNarrow : C.asphalt; ctx.lineWidth = r.width;
       line(ctx, r.p1, r.p2);
     }
+    for (const g of world.rings || []) this._ring(g);
     // sidewalk paving seams (cheap texture)
     ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 0.06;
     for (const r of world.roads) {
@@ -100,6 +110,25 @@ export class Renderer {
         const a = { x: r.p1.x + r.l.x * lat, y: r.p1.y + r.l.y * lat }, b = { x: r.p2.x + r.l.x * lat, y: r.p2.y + r.l.y * lat };
         line(ctx, a, b);
       }
+    }
+  }
+
+  /** Roundabout: asphalt ring, raised grassy island, painted clockwise arrows. */
+  _ring(g) {
+    const ctx = this.ctx;
+    const disc = (r, col) => { ctx.beginPath(); ctx.arc(g.x, g.y, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); };
+    disc(g.outer + 0.35, C.kerb); disc(g.outer, C.asphalt);
+    disc(g.inner + 0.5, C.sidewalk); disc(g.inner, '#6f8a58');
+    ctx.fillStyle = '#5d7a4a'; for (let k = 0; k < 7; k++) { const a = k * 0.9; ctx.beginPath(); ctx.arc(g.x + Math.cos(a) * g.inner * 0.5, g.y + Math.sin(a) * g.inner * 0.5, 1.1, 0, 7); ctx.fill(); }
+    // lane-edge dashes + clockwise chevrons (increasing angle = clockwise on screen, y is south)
+    const mid = (g.inner + g.outer) / 2;
+    ctx.strokeStyle = 'rgba(244,244,240,.55)'; ctx.lineWidth = 0.12; ctx.setLineDash([1.2, 1.6]);
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.outer - 0.5, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(244,244,240,.8)';
+    for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4 + 0.39, x = g.x + Math.cos(a) * mid, y = g.y + Math.sin(a) * mid, h = a + Math.PI / 2;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(h);
+      ctx.beginPath(); ctx.moveTo(1.1, 0); ctx.lineTo(-0.5, 0.7); ctx.lineTo(-0.2, 0); ctx.lineTo(-0.5, -0.7); ctx.closePath(); ctx.fill(); ctx.restore();
     }
   }
 
@@ -358,6 +387,22 @@ export class Renderer {
       if (!ptInView(p, v, 6)) continue;
       const st = world.signalState(p.controller, p.group);
       drawPedSignal(ctx, p.x, p.y, st, this.time);
+    }
+  }
+
+  _markersDecay() { for (const m of this.markers) m.t += 1 / 60; this.markers = this.markers.filter((m) => m.t < 2.2); }
+
+  /** Pin a plain-language label on each nearby hazard so nothing on the map is an unlabeled sprite. */
+  _hazardLabels(game) {
+    const hz = game && game.objective ? game.objective.hazards : null;
+    if (!hz || !hz.length) return;
+    const ctx = this.ctx, k = 1 / this.cam.scale, px = 12 * k;
+    ctx.font = `700 ${px}px ${FONT_JA}, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const h of hz.slice(0, 3)) {
+      const txt = `${h.icon} ${h.label}`, tw = ctx.measureText(txt).width + 10 * k, th = 20 * k, y = h.y + 2.2 + th / 2;
+      ctx.fillStyle = h.sev === 'stop' ? 'rgba(180,20,30,.92)' : h.sev === 'ok' ? 'rgba(20,120,70,.92)' : 'rgba(30,38,52,.92)';
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(h.x - tw / 2, y - th / 2, tw, th, 6 * k); else ctx.rect(h.x - tw / 2, y - th / 2, tw, th); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText(txt, h.x, y);
     }
   }
 

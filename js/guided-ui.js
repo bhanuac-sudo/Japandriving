@@ -43,12 +43,11 @@ export class GuidedUI {
       this._pulse(null);
       return;
     }
-    const pressed = new Set(prompt.seq);
-    const stepsHtml = prompt.steps.map((s) => `<i>${esc(s)}</i>`).join('');
+    // Title, text and checklist live in the always-visible objective panel; this card adds the action log and the country comparison.
+    const log = prompt.seq.length ? `<div class="gp-seq">You pressed: ${prompt.seq.filter((a) => NAMES[a]).map((a) => NAMES[a]).join(' → ')}</div>` : '';
+    if (!log && !cmp) { this.panel.className = ''; this.panel.innerHTML = ''; this._pulse(prompt); return; }
     this.panel.className = 'on';
-    this.panel.innerHTML = `<div class="gp-title"><span>${esc(prompt.title)}</span><span class="ja">${esc(prompt.ja)}</span></div>
-      <div class="gp-text">${esc(prompt.text)}</div><div class="gp-steps">${stepsHtml}</div>
-      ${prompt.seq.length ? `<div class="gp-seq">You pressed: ${prompt.seq.filter((a) => NAMES[a]).map((a) => NAMES[a]).join(' → ')}</div>` : ''}${cmp}`;
+    this.panel.innerHTML = `${log}${cmp}`;
     this._pulse(prompt);
   }
 

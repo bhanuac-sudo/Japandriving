@@ -98,6 +98,19 @@ const DRAW = {
     for (const o of [-0.22, 0.22]) { ctx.beginPath(); ctx.moveTo(-s * 0.5 + o * s, s * 0.5); ctx.lineTo(s * 0.5 + o * s, -s * 0.5); ctx.stroke(); }
     ctx.restore();
   },
+  // 環状の交差点における右回り通行 — blue disc, three white arrows chasing each other CLOCKWISE.
+  roundabout(ctx, s) {
+    ctx.beginPath(); ctx.arc(0, 0, s * 0.5, 0, 7); ctx.fillStyle = BLUE; ctx.fill();
+    ctx.strokeStyle = WHITE; ctx.fillStyle = WHITE; ctx.lineWidth = s * 0.075; ctx.lineCap = 'butt';
+    const R = s * 0.27;
+    for (let k = 0; k < 3; k++) {
+      const a0 = -Math.PI / 2 + k * (Math.PI * 2 / 3) + 0.25, a1 = a0 + 1.35;
+      ctx.beginPath(); ctx.arc(0, 0, R, a0, a1); ctx.stroke();            // increasing angle = clockwise on screen
+      const x = Math.cos(a1) * R, y = Math.sin(a1) * R, h = a1 + Math.PI / 2;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(h);
+      ctx.beginPath(); ctx.moveTo(s * 0.12, 0); ctx.lineTo(-s * 0.06, s * 0.11); ctx.lineTo(-s * 0.06, -s * 0.11); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  },
   // ゾーン30 — area speed limit 30 km/h (residential "Zone 30" areas).
   zone30(ctx, s) {
     const w = s * 0.9, h = s * 1.0;
@@ -169,6 +182,13 @@ export const SIGNS = {
     meaning: 'Drive slowly enough to stop immediately — about 10 km/h or less is the usual guide.',
     rule: '徐行 means a speed at which you can stop at once. It is also required by law at blind junctions without signals, when turning, and near some pedestrians.',
     article: '道路交通法 第2条20号 (徐行の定義) ・ 第42条', quiz: { expect: 'speed', value: 10, leadDist: 12 },
+  },
+  roundabout: {
+    ja: '環状の交差点における右回り通行', en: 'Roundabout — keep circulating clockwise (環状交差点)', category: 'instruction',
+    look: 'Blue disc with three white arrows following each other CLOCKWISE.',
+    meaning: 'A roundabout ahead. Traffic circulates clockwise (right-handed), you join it by turning LEFT and keep to the left of the island.',
+    rule: 'Slow down (徐行) when entering and inside. Vehicles already in the circle have priority; give way to them (they come from your right). Do not signal on entry; signal LEFT when leaving, from just after the exit before yours, and watch for pedestrians at each exit. (Article numbers for the 環状交差点 rules: 第35条の2 / 第37条の2 — please double-check locally.)',
+    article: '道路交通法 第35条の2・第37条の2 (要確認)', quiz: { expect: 'info' },
   },
   'one-way': {
     ja: '一方通行', en: 'One way (一方通行)', category: 'regulatory',

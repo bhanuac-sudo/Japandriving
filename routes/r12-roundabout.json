@@ -1,0 +1,499 @@
+{
+ "id": "r12-roundabout",
+ "title": "Roundabout",
+ "titleJa": "環状交差点",
+ "guidedOnly": true,
+ "summary": "Circulate CLOCKWISE, give way to traffic already in the circle, and signal LEFT to leave.",
+ "briefing": "A Japanese roundabout (環状交差点) flows CLOCKWISE. You enter by turning LEFT and keep the island on your right. Traffic already in the circle has priority, so slow down (徐行) at the entry and give way to anything coming from your right. You do NOT signal on entry; you signal LEFT from just after the exit before yours until you are out. Watch for pedestrians at each arm.",
+ "newRules": [
+  "roundabout"
+ ],
+ "baseRules": [
+  "sidewalk",
+  "collision",
+  "horn"
+ ],
+ "compare": [
+  "roundabout",
+  "turn-signal",
+  "keep-left"
+ ],
+ "checklist": [
+  "Slow down and look RIGHT at the entry line.",
+  "Give way to any vehicle already circulating (it comes from your right).",
+  "Take the second exit (straight on): no signal on entry.",
+  "Signal LEFT after passing the first exit and keep it on until you leave."
+ ],
+ "briefSigns": [
+  "roundabout"
+ ],
+ "topSpeedKmh": 30,
+ "speedLimit": 40,
+ "seed": 121,
+ "coach": true,
+ "start": {
+  "pos": {
+   "road": "S",
+   "s": 10,
+   "dir": 1,
+   "lat": "lane"
+  }
+ },
+ "roads": [
+  {
+   "id": "S",
+   "p1": [
+    0,
+    300
+   ],
+   "p2": [
+    0,
+    16
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "South approach",
+   "nameJa": "南側進入路",
+   "sidewalk": 2.2
+  },
+  {
+   "id": "N",
+   "p1": [
+    0,
+    -16
+   ],
+   "p2": [
+    0,
+    -300
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "North exit",
+   "nameJa": "北側道路",
+   "sidewalk": 2.2
+  },
+  {
+   "id": "W",
+   "p1": [
+    -300,
+    0
+   ],
+   "p2": [
+    -16,
+    0
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "West arm",
+   "nameJa": "西側道路",
+   "sidewalk": 2.2
+  },
+  {
+   "id": "E",
+   "p1": [
+    16,
+    0
+   ],
+   "p2": [
+    300,
+    0
+   ],
+   "width": 8,
+   "center": "white",
+   "name": "East arm",
+   "nameJa": "東側道路",
+   "sidewalk": 2.2
+  }
+ ],
+ "rings": [
+  {
+   "id": "RB",
+   "c": [
+    0,
+    0
+   ],
+   "inner": 9,
+   "outer": 16
+  }
+ ],
+ "signs": [
+  {
+   "type": "roundabout",
+   "road": "S",
+   "s": 170,
+   "dir": 1,
+   "size": 2.8
+  },
+  {
+   "type": "slow",
+   "road": "S",
+   "s": 240,
+   "dir": 1,
+   "size": 2.6
+  }
+ ],
+ "npcs": [
+  {
+   "id": "circ1",
+   "group": "circ",
+   "speed": 7,
+   "flow": {
+    "every": [
+     14,
+     18
+    ],
+    "start": 8,
+    "active": {
+     "pos": [
+      0,
+      0
+     ],
+     "r": 170
+    }
+   },
+   "path": [
+    [
+     90,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     11.75,
+     4.28
+    ],
+    [
+     11.33,
+     5.28
+    ],
+    [
+     10.83,
+     6.25
+    ],
+    [
+     10.24,
+     7.17
+    ],
+    [
+     9.58,
+     8.03
+    ],
+    [
+     8.84,
+     8.84
+    ],
+    [
+     8.03,
+     9.58
+    ],
+    [
+     7.17,
+     10.24
+    ],
+    [
+     6.25,
+     10.83
+    ],
+    [
+     5.28,
+     11.33
+    ],
+    [
+     4.28,
+     11.75
+    ],
+    [
+     3.24,
+     12.07
+    ],
+    [
+     2.17,
+     12.31
+    ],
+    [
+     1.09,
+     12.45
+    ],
+    [
+     0.0,
+     12.5
+    ],
+    [
+     -1.09,
+     12.45
+    ],
+    [
+     -2.17,
+     12.31
+    ],
+    [
+     -3.24,
+     12.07
+    ],
+    [
+     -4.28,
+     11.75
+    ],
+    [
+     -5.28,
+     11.33
+    ],
+    [
+     -6.25,
+     10.83
+    ],
+    [
+     -7.17,
+     10.24
+    ],
+    [
+     -8.03,
+     9.58
+    ],
+    [
+     -8.84,
+     8.84
+    ],
+    [
+     -9.58,
+     8.03
+    ],
+    [
+     -10.24,
+     7.17
+    ],
+    [
+     -10.83,
+     6.25
+    ],
+    [
+     -11.33,
+     5.28
+    ],
+    [
+     -11.75,
+     4.28
+    ],
+    [
+     -12.07,
+     3.24
+    ],
+    [
+     -12.07,
+     3.24
+    ],
+    [
+     -30,
+     2
+    ],
+    [
+     -260,
+     2
+    ]
+   ]
+  }
+ ],
+ "waypoints": [
+  {
+   "pos": {
+    "road": "S",
+    "s": 150,
+    "dir": 1,
+    "lat": "lane"
+   },
+   "r": 10,
+   "hint": "Roundabout ahead — slow down, look right",
+   "hintJa": "環状交差点 徐行"
+  },
+  {
+   "pos": [
+    -2,
+    -200
+   ],
+   "r": 10,
+   "hint": "Goal ahead — keep left",
+   "hintJa": "ゴールへ"
+  }
+ ],
+ "guided": {
+  "cruise": 30,
+  "cornerRadius": 6,
+  "path": [
+   {
+    "road": "S",
+    "s": 10,
+    "dir": 1,
+    "lat": "lane"
+   },
+   [
+    -2,
+    26
+   ],
+   [
+    -3.86,
+    11.89
+   ],
+   [
+    -4.88,
+    11.51
+   ],
+   [
+    -5.87,
+    11.04
+   ],
+   [
+    -6.81,
+    10.48
+   ],
+   [
+    -7.7,
+    9.85
+   ],
+   [
+    -8.52,
+    9.14
+   ],
+   [
+    -9.29,
+    8.36
+   ],
+   [
+    -9.98,
+    7.52
+   ],
+   [
+    -10.6,
+    6.62
+   ],
+   [
+    -11.14,
+    5.67
+   ],
+   [
+    -11.59,
+    4.68
+   ],
+   [
+    -11.95,
+    3.65
+   ],
+   [
+    -12.23,
+    2.6
+   ],
+   [
+    -12.41,
+    1.52
+   ],
+   [
+    -12.49,
+    0.44
+   ],
+   [
+    -12.48,
+    -0.65
+   ],
+   [
+    -12.38,
+    -1.74
+   ],
+   [
+    -12.18,
+    -2.81
+   ],
+   [
+    -11.89,
+    -3.86
+   ],
+   [
+    -11.51,
+    -4.88
+   ],
+   [
+    -11.04,
+    -5.87
+   ],
+   [
+    -10.48,
+    -6.81
+   ],
+   [
+    -9.85,
+    -7.7
+   ],
+   [
+    -9.14,
+    -8.52
+   ],
+   [
+    -8.36,
+    -9.29
+   ],
+   [
+    -7.52,
+    -9.98
+   ],
+   [
+    -6.62,
+    -10.6
+   ],
+   [
+    -5.67,
+    -11.14
+   ],
+   [
+    -4.68,
+    -11.59
+   ],
+   [
+    -3.86,
+    -11.89
+   ],
+   [
+    -2,
+    -30
+   ],
+   [
+    -2,
+    -290
+   ]
+  ],
+  "decisions": [
+   {
+    "id": "RB-in",
+    "kind": "roundabout-entry",
+    "at": [
+     -2,
+     19
+    ],
+    "center": [
+     0,
+     0
+    ],
+    "passAt": [
+     -11.75,
+     -4.28
+    ],
+    "yieldTo": [
+     "circ"
+    ],
+    "cmp": "roundabout"
+   }
+  ],
+  "checkpoints": [
+   {
+    "id": "RB-out",
+    "kind": "roundabout-exit",
+    "at": [
+     -11.33,
+     -5.28
+    ],
+    "dir": "left",
+    "slow": 16,
+    "cmp": "roundabout"
+   }
+  ]
+ }
+}

@@ -12,6 +12,7 @@ import { buildQuizRoute, QuizRun } from './quiz.js';
 import { Guided } from './guided.js';
 import { GuidedUI } from './guided-ui.js';
 import { Compare } from './compare.js';
+import { Objective } from './objective.js';
 import { KMH, clamp, fwd, leftOf, angleDiff } from './util.js';
 
 const STEP = 1 / 120;
@@ -33,6 +34,7 @@ class Game {
     this.compare = new Compare();
     this.ui.compare = this.compare;
     this.gui = new GuidedUI(this);
+    this.objective = new Objective(this);
   }
 
   async init() {
@@ -44,6 +46,13 @@ class Game {
     this._applyTouchSetting();
     document.getElementById('btn-pause').addEventListener('click', () => this.pause());
     document.getElementById('btn-mute').addEventListener('click', () => this._toggleSound());
+    document.getElementById('btn-view').addEventListener('click', () => this.setView(this.renderer.viewMode === 'driver' ? 'top' : 'driver'));
+    document.getElementById('btn-exit').addEventListener('click', () => {
+      if (this.mode === 'menu') return;
+      if (window.confirm('Exit to the menu? This run will end (your saved progress is kept).')) { this.ui.close(); this.showMenu(); }
+    });
+    window.addEventListener('keydown', (e) => { if (e.code === 'KeyV' && !e.repeat && (this.mode === 'play' || this.mode === 'hold') && !this.controls.capturing) this.setView(this.renderer.viewMode === 'driver' ? 'top' : 'driver'); });
+    this.setView(this.cur.progress.settings.view || 'top', false);
     document.getElementById('btn-mute').textContent = this.cur.progress.settings.sound ? '🔊' : '🔇';
     this.sound.setEnabled(this.cur.progress.settings.sound);
     window.addEventListener('pointerdown', () => this.sound.unlock(), { once: false });
@@ -55,8 +64,18 @@ class Game {
 
   // ------------------------------------------------------------------ screens
 
+  /** Camera: 'top' (north-up, default) or 'driver' (windshield perspective). Persisted, and applied every frame by the renderer. */
+  setView(v, save = true) {
+    v = v === 'driver' ? 'driver' : 'top';
+    this.renderer.viewMode = v;
+    const b = document.getElementById('btn-view');
+    b.textContent = v === 'driver' ? 'View: Driver' : 'View: Top-Down';
+    b.classList.toggle('on', v === 'driver'); b.setAttribute('aria-pressed', String(v === 'driver'));
+    if (save) this.cur.setSetting('view', v);
+  }
+
   showMenu() {
-    this.mode = 'menu'; this.run = null;
+    this.mode = 'menu'; this.run = null; this.objective.show(false);
     this.ui.showHud(false); this.ui.clearToasts(); this._showTouch(false); this.guided = null; this.gui.show(false);
     this.ui.showMenu(this.cur, {
       onRoute: (i) => this.briefing(i),
@@ -116,6 +135,7 @@ class Game {
     this.renderer.cam.x = this.car.x; this.renderer.cam.y = this.car.y;
     this.ui.close(); this.ui.clearToasts(); this.ui.setTitle(route); this.ui.showHud(true);
     this.gui.show(!!this.guided);
+    this.objective.reset(); this.objective.show(true); this._ot = 0;
     this._showTouch(this._wantTouch() && !this.guided);
     this.mode = 'play';
     this.acc = 0; this.last = performance.now();
@@ -124,6 +144,7 @@ class Game {
   /** 'guided' unless the player chose Free Drive (or the route has no guided script). */
   driveMode(route) {
     if (!route || !route.guided) return 'free';
+    if (route.guidedOnly) return 'guided';       // e.g. the roundabout: ring geometry is only supported in Guided Mode
     return this.cur.progress.settings.driveMode === 'free' ? 'free' : 'guided';
   }
   retryDecision() { if (this.guided && this.guided.retry()) this.mode = 'play'; }
@@ -142,6 +163,7 @@ class Game {
     this.renderer.cam.x = this.car.x; this.renderer.cam.y = this.car.y;
     this.ui.close(); this.ui.clearToasts();
     this.ui.setTitle({ title: 'Sign quiz', titleJa: '標識クイズ' }); this.ui.showHud(true);
+    this.objective.reset(); this.objective.show(true); this._ot = 0;
     this._showTouch(this._wantTouch());
     this.mode = 'play'; this.last = performance.now();
   }
@@ -322,6 +344,7 @@ class Game {
         if (rel < 0 && rel > bestRel && Math.abs(angleDiff(car.heading, fr.heading)) < 0.9) { bestRel = rel; signal = this.world.signalState(z.controller, z.group); }
       }
     }
+    { const now = performance.now(); const dt = this._ot ? Math.min(0.1, (now - this._ot) / 1000) : 0; this._ot = now; if (this.mode === 'play' || this.mode === 'hold' || this.mode === 'ending') this.objective.update(dt); }
     if (this.guided) this.gui.update(this.guided.prompt(), car);
     this.ui.updateHud({
       kmh: Math.abs(car.speed) * KMH,

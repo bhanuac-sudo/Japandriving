@@ -508,8 +508,8 @@ export class Guided {
       const a = Math.atan2(n.y - c.y, n.x - c.x);
       const behind = wrapAngle(a0 - a);                   // positive: the NPC is "behind" the entry along the clockwise flow
       const rr = Math.hypot(n.x - c.x, n.y - c.y);
-      const arcDist = behind * rr;
-      if (arcDist > -6 && arcDist < 30) return true;
+      const arcDist = behind * Math.min(rr, 12.5) + Math.max(0, rr - 16);   // distance it still has to travel: arc on the ring + approach along its arm
+      if (arcDist > -6 && arcDist < 48) return true;   // ~7 s of circulating traffic: the whole entry manoeuvre must fit before it arrives
     }
     return false;
   }
