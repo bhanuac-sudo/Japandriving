@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:900,height:600}});const p=await ctx.newPage();const errs=[];
+p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8123/index.html');await p.waitForFunction(()=>window.__jd&&window.__jd.cur.routes.length>0);
+await p.evaluate(()=>navigator.serviceWorker.ready);
+await p.waitForTimeout(800);
+const man=await p.evaluate(async()=>{const m=await (await fetch('manifest.json')).json();return {display:m.display,icons:m.icons.length,cached:(await caches.keys())}});
+const n=await p.evaluate(async()=>{const c=await caches.open((await caches.keys())[0]);return (await c.keys()).length});
+console.log(JSON.stringify(man),'cached entries',n);
+await ctx.setOffline(true);
+const p2=await ctx.newPage();p2.on('pageerror',e=>errs.push(e.message));
+await p2.goto('http://localhost:8123/index.html');
+await p2.waitForFunction(()=>window.__jd&&window.__jd.cur.routes.length>0,{timeout:8000});
+const r=await p2.evaluate(async()=>{const g=__jd;g.cur.progress.settings.unlockAll=true;g.startRoute(0);const H=await import('/tests/helpers.js').catch(()=>null);return {routes:g.cur.routes.length,mode:g.mode,compare:Object.keys(g.compare.data.countries||{})}});
+console.log('OFFLINE',JSON.stringify(r),errs);await b.close()})();
