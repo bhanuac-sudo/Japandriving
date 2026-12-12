@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#11151c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Japan Driving School · 道路交通法 simulator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 58 4 8h56z' fill='%23d4141c'/%3E%3Cpath d='M32 46 15 15h34z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Driving view"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <div class="hud-row">
+      <div class="hud-left">
+        <button id="btn-pause" class="chip" aria-label="Pause">❚❚</button>
+        <div id="hud-title" class="hud-title"></div>
+      </div>
+      <div id="hud-speed" class="speedo" aria-live="off">
+        <div class="speed-num"><span id="spd">0</span><small>km/h</small></div>
+        <div id="lim" class="limit" title="Speed limit"><span>–</span></div>
+        <div class="ind"><span id="ind-l">◀</span><span id="ind-r">▶</span></div>
+      </div>
+      <div class="hud-right">
+        <div id="hud-score" class="chip score" title="Score">100</div>
+        <button id="btn-mute" class="chip" aria-label="Sound">🔊</button>
+      </div>
+    </div>
+    <div id="hint" class="hint"></div>
+    <div id="signal-mini" class="signal-mini" hidden></div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+  <div id="flash"></div>
+
+  <!-- On-screen controls: write into the SAME input state as the keyboard -->
+  <div id="touch" hidden>
+    <div class="pedals">
+      <button data-ctl="pedal-accel" class="pedal accel" aria-label="Accelerate"><b>▲</b><span>GO</span></button>
+      <button data-ctl="pedal-brake" class="pedal brake" aria-label="Brake"><b>▼</b><span>BRAKE</span></button>
+    </div>
+    <div class="tbtns">
+      <button data-ctl="btn-left" class="tbtn" aria-label="Left indicator">◀</button>
+      <button data-ctl="btn-horn" class="tbtn horn" aria-label="Horn">📢</button>
+      <button data-ctl="btn-right" class="tbtn" aria-label="Right indicator">▶</button>
+      <button data-ctl="btn-cruise" class="tbtn cruise" aria-label="Cruise assist">CRUISE</button>
+    </div>
+    <div data-ctl="steer-pad" class="steerpad" aria-label="Steering">
+      <div class="track"></div>
+      <div class="knob">◀ ▶</div>
+    </div>
+  </div>
+
+  <div id="screen"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
