@@ -30,9 +30,9 @@ const STORE = 'japandriving.keys.v1';
 export function loadBindings() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-    if (saved) return { ...structuredClone(DEFAULT_BINDINGS), ...saved };
+    if (saved) return { ...jclone(DEFAULT_BINDINGS), ...saved };
   } catch (e) { /* ignore */ }
-  return structuredClone(DEFAULT_BINDINGS);
+  return jclone(DEFAULT_BINDINGS);
 }
 export function saveBindings(b) { try { localStorage.setItem(STORE, JSON.stringify(b)); } catch (e) { /* ignore */ } }
 export function keyLabel(code) {
@@ -190,3 +190,5 @@ export class Controls {
     root.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 }
+
+function jclone(o) { return JSON.parse(JSON.stringify(o)); }

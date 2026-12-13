@@ -82,6 +82,32 @@
 
   <div id="screen"></div>
 </div>
+<script>
+  // iOS Safari: stop pinch-zoom / double-tap zoom hijacking the game
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault()));
+  // Recovery panel: if the app throws or never finishes starting, say why and offer a clean reset.
+  (function () {
+    var shown = false;
+    function fail(msg) {
+      if (shown) return; shown = true;
+      var d = document.createElement('div'); d.id = 'bootfail';
+      d.innerHTML = '<h2>The app could not start</h2><p>Tap <b>Reset &amp; reload</b>. This clears the offline copy and downloads a fresh one (your saved progress is kept).</p><pre></pre>' +
+        '<button id="bf-reset">Reset &amp; reload</button><button id="bf-reload">Just reload</button>';
+      d.querySelector('pre').textContent = msg + '\n' + navigator.userAgent;
+      document.body.appendChild(d);
+      d.querySelector('#bf-reload').onclick = function () { location.reload(); };
+      d.querySelector('#bf-reset').onclick = function () {
+        var jobs = [];
+        if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+        if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+        Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+      };
+    }
+    window.addEventListener('error', function (e) { fail('Error: ' + (e.message || 'script failed') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); });
+    window.addEventListener('unhandledrejection', function (e) { fail('Error: ' + (e.reason && e.reason.message || e.reason)); });
+    setTimeout(function () { if (!window.__jd || window.__jd.mode === 'loading') fail('Still loading after 8 s (a script or data file did not load).'); }, 8000);
+  })();
+</script>
 <script type="module" src="js/main.js"></script>
 <script>
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

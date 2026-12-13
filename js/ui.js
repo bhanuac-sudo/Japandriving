@@ -333,7 +333,7 @@ export class UI {
     $('#t-country', w).onchange = () => { fillCities(); h.onSetting('home', { country: $('#t-country', w).value, city: '' }); };
     $('#t-city', w).onchange = () => h.onSetting('home', { country: $('#t-country', w).value, city: $('#t-city', w).value });
     this._keyPanel($('#t-keys', w), h.controls);
-    $('#t-keys-reset', w).onclick = () => { h.controls.setBindings(structuredClone(DEFAULT_BINDINGS)); this._keyPanel($('#t-keys', w), h.controls); };
+    $('#t-keys-reset', w).onclick = () => { h.controls.setBindings(jclone(DEFAULT_BINDINGS)); this._keyPanel($('#t-keys', w), h.controls); };
     $('#t-back', w).onclick = h.onBack;
     $('#t-sound', w).onchange = (e) => h.onSetting('sound', e.target.checked);
     $('#t-unlock', w).onchange = (e) => h.onSetting('unlockAll', e.target.checked);
@@ -356,7 +356,7 @@ export class UI {
           e.preventDefault(); e.stopPropagation();
           window.removeEventListener('keydown', on, true); controls.capturing = false;
           if (e.code === 'Escape') { this._keyPanel(root, controls); return; }
-          const nb = structuredClone(controls.bindings);
+          const nb = jclone(controls.bindings);
           for (const k of Object.keys(nb)) nb[k] = nb[k].filter((c) => c !== e.code);       // a key can only do one thing
           const arr = nb[b.dataset.act]; arr[Number(b.dataset.i)] = e.code;
           nb[b.dataset.act] = arr.filter(Boolean);
@@ -377,3 +377,5 @@ export class UI {
 }
 
 function fmtTime(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+
+function jclone(o) { return JSON.parse(JSON.stringify(o)); }

@@ -1,6 +1,6 @@
 // Service worker: precache the whole app so it runs offline.
 // Bump CACHE when any asset changes (the deploy workflow also stamps it).
-const CACHE = 'jpdriving-v2';
+const CACHE = 'jpdriving-v3';
 const ASSETS = [
   "./",
   "index.html",
@@ -49,12 +49,16 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// Network-first: always the newest files when online (no stale-cache mismatches after a deploy),
+// the precached copy when offline.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => {
-      if (res.ok && new URL(e.request.url).origin === location.origin) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    fetch(e.request).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
       return res;
-    }).catch(() => e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );
 });

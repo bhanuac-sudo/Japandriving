@@ -6,7 +6,9 @@
   font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; overscroll-behavior: none; touch-action: none; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+/* NB: no `touch-action: none` on html/body — iOS Safari applies it to nested scrollers and the menus stop scrolling. Only the game canvas and on-screen controls opt out. */
+#game { touch-action: none; }
 #app { position: fixed; inset: 0; }
 #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -81,7 +83,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 body.touch #hud { padding-top: calc(6px + var(--safe-t)); }
 
 /* ---------- screens ---------- */
-#screen { position: absolute; inset: 0; z-index: 10; overflow: auto; touch-action: pan-y; pointer-events: none; }
+#screen { position: absolute; inset: 0; z-index: 10; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; pointer-events: none; }
 #screen > .overlay { pointer-events: auto; min-height: 100%; width: 100%; background: radial-gradient(1200px 600px at 50% -10%, #1b2740 0%, rgba(15,19,26,.97) 55%), var(--bg); padding: calc(18px + var(--safe-t)) calc(16px + var(--safe-r)) calc(24px + var(--safe-b)) calc(16px + var(--safe-l)); }
 #screen > .overlay.clear { background: rgba(8,10,14,.72); backdrop-filter: blur(3px); display: grid; place-items: center; }
 .wrap { max-width: 880px; margin: 0 auto; }
@@ -211,3 +213,8 @@ body.guided #toasts .toast:not(.good) { display: none; }
   #g-panel { max-height: 24vh; font-size: 12px; }
   #toasts { top: calc(68px + var(--safe-t) + var(--side-h, 0px) + 8px); }
 }
+
+/* boot / error recovery panel (shown only if the app fails to start) */
+#bootfail { position: fixed; inset: 0; z-index: 99; background: #0f131a; color: #eef2f7; padding: 24px 20px; overflow: auto; font: 15px/1.5 system-ui, -apple-system, sans-serif; }
+#bootfail pre { white-space: pre-wrap; word-break: break-word; background: #1f2733; padding: 10px; border-radius: 10px; font-size: 12px; }
+#bootfail button { background: #1ec8ff; color: #04202b; border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 800; font-size: 15px; margin: 6px 8px 6px 0; }

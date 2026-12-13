@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Stamp service-worker cache version
-        run: sed -i "s/jpdriving-v1/jpdriving-${GITHUB_SHA::8}/" sw.js
+        run: sed -i -E "s/jpdriving-v[0-9]+/jpdriving-${GITHUB_SHA::8}/" sw.js
       - name: Assemble site (app files only)
         run: |
           mkdir _site
